@@ -169,7 +169,7 @@ export class Stage {
   }
   pose(progress,stepped,solo){
     const mode=+stepped,c=this.clips[mode]
-    const time=Math.min(c.samples-1,progress*(c.samples-1)),i=Math.min(c.samples-1,Math.floor(time+1e-7)),t=stepped?0:time-i
+    const time=Math.min(c.samples-1,progress*(c.samples-1)),i=Math.min(c.samples-1,Math.floor(time+1e-7)),t=stepped||i>=c.samples-1?0:Math.max(0,time-i)
     if(this.lastTime===(stepped?i:time)&&this.lastMode===mode&&this.solo===solo)return
     this.solo=solo;this.lastTime=stepped?i:time;this.lastMode=mode
     for(const [node,path,track] of this.joints[mode])apply(node,path,track,i,t)
