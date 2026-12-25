@@ -1,27 +1,31 @@
 import {T,V,PI,TAU,sin,cos,pow,abs,clamp,min,max,mix,hypot,Model,random,stone,wood,slate,oct,col} from './shape.js'
-import {create,records,light,workshop,stable} from './catalog.js'
+import {create,records,light,workshop,stable} from './catalog.js?v=8'
+import {plantId as plant} from './scenery08.js'
 import {grass,rock} from './nature.js'
 import {lamp} from './props.js'
 const radians=PI/180
 export const points=[
  ['Market square','Tiệm Binh Khí',-1.22,1.34,9,35,1],
  ['Bridge','River crossing',13,2,20,37,.84],
- ['Rice fields','Waterside hamlet',23,6,-17,36,.94],
- ['Pavilion','Riverside lookout',6.21,12.14,16,34,.92],
+ ['Rice fields','Waterside hamlet',22,8.82,-17,39,.94],
+ ['Pavilion','Riverside lookout',5.94,12.93,16,34,.92],
  ['Stables','Horses & tack',-14,5,-23,32,1],
  ['North gate','Guard post',.2,-7.25,0,33,.79],
  ['Cavern','Tiến Cúc Động',-20,-10.66,10,36,.72],
- ['High pass','Winter grove',-11,-16.99,-31,44,1],
+ ['High pass','Winter grove',-11,-15.47,-9,37,.95],
  ['Waterfall','Mountain spring',17.12,-10.36,12,32,.8],
- ['Training ground','Rivals & companions',2.81,-16.462,8,54,.98]
+ ['Training ground','Rivals & companions',2.81,-16.462,8,54,.98],
+ ['Fishing dock','Boats & moorings',15.18,9.38,-28,40,.94]
 ]
 // Map 04 and neighbouring biome samples condensed into a small exhibition route.
-const zone=(x,z)=>x>9.6&&x<16.4&&abs(z-2)>.88&&!(x>14.63&&z>=4.93&&z<=15.3)
+const zone=(x,z)=>x>9.6&&x<16.4&&abs(z-2)>.71&&!(x>14.67&&z>=5.27&&z<=14.78)
 const track=(x,z)=>min(abs(z-2),abs(x-.1),abs(x+14),abs(z+9.53),abs(x-22))
 export const ground=(x,z)=>{
- if(x>8&&x<18&&abs(z-2)<1.25)return .354*clamp(min(x-8,18-x)*1.92)
- if(z>4.79&&z<15.49&&x>14.4&&x<17.73||z>4.79&&z<6.91&&x>16.97&&x<22.93)
-   return .353*clamp(min(z-4.79,15.49-z,x-14.4,max(17.73-x,min(6.91-z,22.93-x)))*3.4)
+ if(x>8.58&&x<17.78&&abs(z-2)<.88)return .354*clamp(min(x-8.58,17.78-x)*2.63)
+ if(z>5.08&&z<15.06&&x>14.44&&x<17.75||z>5.08&&z<8.38&&x>16.9&&x<22.28){
+   const deck=Math.max(17.75-x,Math.min(8.38-z,22.28-x))
+   return .353*clamp(Math.min(z-5.08,15.06-z,x-14.44,deck)*5)
+ }
  return 0
 }
 function mapTexture(){
@@ -131,16 +135,18 @@ export function makeWorld(scene){
     return true
  }
  function add(id,x,z,a=0,w=0,d=0,h=0,size=1){
-   const o=typeof id==='number'?create(id):id
-   o.position.set(x,h,z);o.rotation.y=a*radians;o.scale.setScalar(size);all.add(o)
+   const o=typeof id==='number'?create(id,true):id
+   // Some source models are authored on a diagonal. Keep colliders on the map axes.
+   const align=({4:45,5:-45,12:-44,16:-44,36:-45})[id]||0
+   o.position.set(x,h-(id===3?.07:0),z);o.rotation.y=(a+align)*radians;o.scale.setScalar(size);all.add(o)
    if(w>0){
      block(x,z,w,d||w,a)
      shadow(x,z,w*1.57+.38,(d||w)*1.57+.38).rotation.z=a*radians
    }
-   if(id===16||id===18||id===24||id===118||id===124||id===12||id===47||id===110||id===3||id===8||id===2||id===36||id===19||typeof id==='object'&&o.name==='Procedural 10')lots.push(o)
+   if(o.userData.canopy||id===16||id===18||id===24||id===118||id===124||id===12||id===47||id===110||id===3||id===8||id===2||id===36||id===19||typeof id==='object'&&o.name==='Procedural 10')lots.push(o)
    if(typeof id==='number'&&id>=53&&id<=61){actors.push(o);o.userData.base=size}
    if(typeof id==='number'&&records.has(id))marks.push([id,x,z])
-   if([56,55,54,57,59,60,61,32,36,28,53,58,2,9,35,37,34,43,38,82,3,8,86,7].includes(id))o.userData.label=records.get(id).name
+   if([56,55,54,57,59,60,61,32,36,28,53,58,2,9,35,350,37,34,43,38,82,3,8,86,7,6,18,24,plant('190-4'),plant('190-1')].includes(id))o.userData.label=records.get(id).name
    return o
  }
  function halo(x,y,z,color=0xffb041,size=1.66){
@@ -161,26 +167,29 @@ export function makeWorld(scene){
    add(47,3.93*s,-9.69,s*11,.39,.37)
  }
  add(8,6.85,-10.64,0,3.95,3.95);add(8,-6.81,-10.64,0,3.95,3.95)
- add(12,-13.24,-10.95,0,8.82,2.31,-.29)
- add(36,5.39,-3.43,-13,5.62,4.65)
- add(32,2.51,-3.9,9,1.02,.57)
+ add(12,-13.24,-12.22,0,0,0,-.29)
+ block(-13.24,-10.68,8.42,.52)
+ add(36,5.986,-4.46,-13)
+ block(4.75,-3.68,5.34,4.28,-13)
+ shadow(4.85,-3.4,7.19,5.3)
+ add(32,2.29,-2.035,9,1.02,.57)
  add(34,6.7,.224,-52,1.62,2.48)
- add(54,3.417,-.16,-13,.51,.45);add(56,2.19,.51,-24,.32,.31)
- add(31,4.9,-.266,4,.968,.51);add(30,5.73,-.173,-27,.701,.72)
+ add(54,3.591,-.689,-13,.51,.45);add(56,2.19,.51,-24,.32,.31)
+ add(31,4.944,.112,4,.968,.51);add(30,5.73,-.173,-27,.701,.72)
  add(55,-4.288,.276,-50,.78,.78);add(29,-2.976,-1.63,73,1.483,.39)
  add(39,-3.91,-1.309,0,0,0,.811)
  add(37,-9.56,1.17,39,2.14,.98)
  add(31,-8.17,1.84,-27);add(30,-9.41,2.39,-22,.65,.613)
- add(33,-3.62,-1.521,154,.226,.16);halo(-4.53,3.819,-1.951)
+ add(33,-3.62,-1.521,154,.226,.16);halo(-4.17,4.1,-1.79)
  add(32,-13.17,-3.89,34,1.29,.754)
  add(20,-7.561,5.64,52,.62,.71)
  add(18,-11.36,8.831,-46,.71,.74,0,.905)
  for(let i=0;i<3;i++)add(4,-6.552+3.1*i,6.269,0,3.051,.214)
- add(19,-9.886,4.831,6,.6,.6)
+ add(19,-10.806,4.831,25,.6,.6)
  add(38,6.612,5.931,-12,2.414,.4)
  add(29,-6.271,5.448,4,1.52,.34)
- add(34,-4.323,5.199,128,1.52,2.4)
- add(31,-3.127,5.04,30,1.22,.89)
+ add(34,-4.323,4.912,128,1.52,2.4)
+ add(31,-2.227,5.175,30,1.22,.89)
  add(20,8.763,-2.794,44,.72,.78)
  add(30,7.682,-.54,65,.72,.72)
  add(31,3.833,.866,-22,1,.72)
@@ -194,42 +203,75 @@ export function makeWorld(scene){
  const loaded=workshop().then(o=>{add(o,-6.779,-3.817);o.userData.label='Workshop';return o})
  const horseReady=stable().then(o=>{add(o,-16.13,4.21,-48,1.13,2.186);o.userData.label='Loose horse';return o})
  for(let [x,z,a] of [[-1.67,-6.01,-24],[1.77,4.65,-25],[-10.837,2.779,27],[8.04,3.281,12],[17.976,.618,170],[.79,12.23,0],[-16.91,-7.393,32],[22.64,11.749,24],[-4.81,-13.39,-12]]){
-   add(33,x,z,a,.175,.176);halo(x+1.038*cos(a*radians),3.785,z-1.038*sin(a*radians))
+   add(33,x,z,a,.175,.176);halo(x+ .61*cos(a*radians),4.1,z-.61*sin(a*radians))
  }
- for(const [x,z,a] of [[-17,-3.48,0],[-23,6.03,PI/2],[-4.86,16.4,PI],[24.44,-4,-PI/2],[21,16,PI],[8,-20,PI],[-4.54,-22.12,0],[-20,20.43,PI]]){
-   add(110,x,z,a/radians,5.89,3.88)
+ for(const [x,z,a] of [[-17,-3.48,0],[-23,6.03,PI/2],[-4.86,16.4,PI],[24.44,-4,-PI/2],[23.25,18.18,PI],[8,-20,PI],[-4.54,-22.12,0],[-20,20.43,PI]]){
+   const house=add(110,x,z,a/radians,5.89,3.88)
    const m=new Model(789)
    for(let s of [-1,1]){
      const u=2.256*s,v=2.152
-     lamp(m,u,2.45,v);halo(x+u*cos(a)+v*sin(a),2.44,z-u*sin(a)+v*cos(a))
+     lamp(m,u,2.45,v);house.add(halo(u,2.44,v))
    }
-   add(m.mesh('Porch lights'),x,z,a/radians)
+   house.add(m.mesh('Porch lights'))
  }
  add(38,-19.21,-.837,4,2.477,.321);add(31,-20.28,-1.451,14)
- add(19,-11.321,-2.211,0,.86,.83);add(18,-11.911,-5.227,0,.962,.971)
- add(18,8.28,-5.011,-137,.84,.87)
+ add(19,-11.321,-2.211,0,.86,.83);add(plant('189-3'),-11.911,-5.227,0,.962,.971)
+ add(plant('186-3'),8.91,-4.85,-21,.84,.87)
+ add(plant('190-4'),-9.49,5.187,10,.6,.6)
+ add(plant('258-0'),-8.73,4.78,0)
+ add(plant('178-3'),-7.73,3.14,30)
+ add(plant('179-1'),7.86,3.37,31)
+ add(plant('190-1'),8.84,3.79,-21,.7,.7)
+ add(plant('258-0'),8.52,3.77,12)
+ add(plant('194-1'),-10.11,3.806,0)
+ add(plant('192-1'),-18.86,7.817,-45,.6,.7)
  for(let k=0;k<3;k++)add(4,-20.51+k*3.088,6.338,0,3.098,.198)
- add(18,-19.255,6.913,54,1.04,1.04);add(20,-15.92,6.41,0)
+ add(plant('188-2'),-19.255,6.913,54,1.04,1.04);add(20,-15.92,6.41,0)
  add(56,-16.71,1.615,39,.252,.27)
  // The river and two crossings.
- for(let k=0;k<2;k++)add(6,13,1.625+.753*k,0)
- add(7,16.05,10.133,90)
- add(35,12.981,9.88,22,0,0,-.251)
- add(2,5.942,8.987,0,4.258,4.17);add(5,6.842,11.433,33,1.478,2.076,-.363)
- for(let i of [-1,1])add(29,6.17+1.32*i,12.281,90,1.451,.434)
+ add(6,13,2,45,0,0,.053)
+ // Recessed planks under the seams and two trestles where the span crosses water.
+ const frame=new Model(607)
+ for(let j=-3;j<=3;j++){
+   frame.box(col(0x4b3925,frame.r(.77,1.09)),13,.261,2+.223*j,8.87,.064,.226)
+ }
+ for(const x of [10.11,15.94]){
+   frame.box(0x3b291c,x,.183,2,.192,.139,1.856)
+   for(const side of [-1,1])frame.rod(0x594029,[x,-.8,2+side*.668],[x,.19,2+side*.668],.104,10)
+ }
+ add(frame.mesh('Bridge supports'),0,0)
+ add(7,17.28,10.028,45,0,0,.353-106/60)
+ block(16.446,10.35,1.82,.153,-17)
+ add(35,12.437,9.81,14,0,0,-.338)
+ add(350,12.64,16.54,-16,0,0,-.265)
+ add(2,5.942,8.987,0,4.258,4.17);add(5,5.942,11.46,0,1.478,1.667,-.4)
+ for(let i of [-1,1])add(29,5.942+1.6*i,12.281,90,1.451,.434)
  for(let i=-1;i<2;i++)add(4,i*3.071+5.697,14.271,0,3.072,.19)
- add(18,2.09,9.44,-56,.97,.97);add(18,23.95,.468,-24,.98,1.046)
+ add(plant('189-3'),1.89,9.44,-56,.97,.97);add(18,23.97,-.247,-24,.98,1.046)
  add(19,8.97,11.42,0,.62,.62)
- for(let j=-1;j<=2;j++)for(let k=0;k<3;k++)add(22,24.093+k*2.633,7.7+j*2.311,0)
- add(56,21.069,9.461,33,.338,.34);add(37,24.74,3.16,0,2.459,1.05)
+ // All beds follow their measured planting axes. Leave a lane for the hamlet.
+ for(let j=0;j<3;j++)for(let k=0;k<2;k++){
+   add(j===2?plant('261-2'):plant('260-6'),24.01+3.02*k,5.6+j*2.29,45)
+ }
+ for(let k=0;k<2;k++)add(plant('262-0'),24.19+3.837*k,12.18,45)
+ for(let k=0;k<3;k++)add(22,23.96+k*2.045,14.31,45)
+ add(plant('258-0'),19.87,3.55,0)
+ add(plant('182-0'),17.18,-2.15,85)
+ add(plant('179-1'),19.33,-11.276,15)
+ add(plant('192-1'),21.57,-11.942,10,.64,.6)
+ add(plant('189-3'),24.77,-12.85,40,.96,.8)
+ add(plant('258-0'),-15.99,5.82,19)
+ add(plant('186-3'),-16.85,7.582,-4,.6,.6)
+ add(56,21.069,9.461,33,.338,.34);add(37,25.37,3.08,0,2.459,1.05)
  // Pass, cave and encounters. None require a quest or combat.
  add(9,-21.62,-16.316,14,11,4.878);add(11,-19.24,-15.8,7)
  add(86,-21.008,-12.692,0);halo(-21.011,1.128,-12.692,0xffdf37,3.06)
  add(49,-24.45,-11.163,0,.965,.96);fire(-24.45,.17,-11.163,2.335)
- add(23,-21.65,-14.912,0,0,0,2.941)
+ add(23,-21.65,-14.912,0,0,0,5.53)
+ add(plant('196-0'),-22.83,-14.956,0,0,0,5.21)
  add(87,-20.571,-6.27,0,1.3,1.31);fire(-20.57,.199,-6.281,1.39)
  add(85,-18.743,-12.23,0,.752,.711);fire(-18.743,1.125,-12.23,1.09)
- add(24,-14.61,-18.719,43,.74,.77);add(24,-7.321,-16.613,-33,.912,.92)
+ add(24,-14.61,-19.67,43,.74,.77);add(24,-6.695,-18.83,-33,.912,.92)
  add(58,-9.019,-18.373,-38,.443,1.453)
  add(60,-1.511,-18.28,-8,1.91,5.42);add(57,1.663,-14.432,33,.645,.609)
  add(59,4.12,-17.362,-17,.561,.56);add(61,5.396,-17.453,-12,.84,.76)
@@ -255,7 +297,10 @@ export function makeWorld(scene){
  add(white.mesh('Spray'),13,-14.263,0,0,0,-.179)
  for(let p of [[-21,-3],[-14,13.68],[-10,7.34],[9.6,-15],[15.99,-13.174],[19,-13.912],[26,-8],[-23.6,11.52]])add(17,p[0],p[1],rng(-177,177),1.23,1.44)
  for(let x=-28;x<28;x+=3.4)for(let z of [-23.4,23.81]){
-   add(z<0&&x<0?124:118,x,z+rng(-.566,.66),rng(-165,165),0,0,-.13,rng(.836,1.28))
+   const pos=z+rng(-.566,.66),yaw=rng(-165,165),size=rng(.836,1.28)
+   if(z<0&&x<0&&x>-24&&x<-17)continue
+   const tree=z<0&&x<0?24:Math.abs(x)%10<3?plant('186-3'):plant('188-2')
+   add(tree,x,pos,yaw,0,0,-.13,size)
  }
  const banks=new Model(948),flower=new Model(116)
  for(let s of [-1,1])for(let k=0;k<148;k++){
@@ -268,16 +313,19 @@ export function makeWorld(scene){
  for(let i=0;i<227;i++){
    const x=rng(-28,28),z=rng(-21,22)
    if(z< -13&&x> -4&&x<8||x>-13&&x< -8&&z> -4&&z<6||track(x,z)<2.29||abs(x-13)<3.5||abs(x)<9&&z>-6&&z<7||!pass(x,z))continue
-   let id=i%21===0?18:i%6===0?19:i%5===0?20:115
+   let id=i%21===0?plant('188-2'):i%6===0?19:i%5===0?plant('181-1'):i%4===0?plant('178-3'):115
    if(x>22&&z>4&&z<14)continue
-   add(id,x,z,rng(0,360),id===18?.78:0,0,0,rng(.711,1.147))
+   const angle=rng(0,360),size=rng(.711,1.147)
+   if(x>15.26&&x<20.64&&z>4.04&&z<16.11)continue
+   if(id===19&&hypot(x-5.942,z-8.987)<5.9)id=plant('181-1')
+   add(id,x,z,angle,id===plant('188-2')?.78:0,0,0,size)
  }
- for(let i=0;i<10;i++)add(21,9.07,4.51+i*1.542,rng(0,360),0,0,-.039,rng(.563,.94))
+ for(let i=0;i<10;i++)add(i%4===2?plant('182-0'):21,9.07,4.51+i*1.542,rng(0,360),0,0,-.039,rng(.563,.94))
  // Smaller growth in the seams of banks, paths and courtyard edges.
  const verge=new Model(531),vr=verge.r
  for(let i=0;i<4900;i++){
    const x=vr(-28,28),z=vr(-22,21)
-   if(abs(x-13)<3.21||track(x,z)<1.41||abs(x)<9&&z>-5&&z<6||x>22&&z>4&&z<14||!pass(x,z))continue
+   if(ground(x,z)>0||abs(x-13)<3.21||track(x,z)<1.41||abs(x)<9&&z>-5&&z<6||x>22&&z>4&&z<14||!pass(x,z))continue
    grass(verge,x,z,vr(.063,.29),vr(.047,.249),col(0x697a2d,vr(.64,1.39)),.006,5)
    if(i%6===0)for(let k=0;k<3;k++){
     const u=x+vr(-.19,.19),v=z+vr(-.14,.14),h=vr(.111,.221)

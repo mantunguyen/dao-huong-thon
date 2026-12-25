@@ -1,7 +1,8 @@
 import {T,V,PI,TAU,clamp,mix,sin,cos,min,max,hypot,random,abs} from './shape.js'
-import {makeWorld,points,ground} from './world.js'
-import {create,records,light,data,tNow} from './catalog.js'
-import {player} from './player.js'
+import {prepareScenery,gardens,lightScenery} from './scenery08.js'
+import {makeWorld,points,ground} from './world.js?v=8'
+import {create,records,light,data,tNow} from './catalog.js?v=8'
+import {player} from './player.js?v=8'
 const $=id=>document.getElementById(id),canvas=$('game'),rad=PI/180
 const icons={
  sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',
@@ -20,7 +21,7 @@ let renderer,scene,camera,hero,lights,world,shadow,weather,destination,route=[],
 let az=0,pitch=34,zoom=1,goalAz=0,goalPitch=34,goalZoom=1,focus=V(),keys=new Set(),time=0,frame=0
 let selected=2,group=0,line=false,spin=false,viewItems=[],current=[],study=new T.Group(),look=V(),lookSize=5,drag=null,clickTime=-1
 const modes=['Daylight','Dusk','Rain']
-const groups=[['Architecture',[1,2,3,4,5,6,7,8,9,10,11,12]],['Landscape',[13,14,16,17,18,19,20,21,22,23,24]],['Props',[28,29,30,31,32,33,34,35,36,37,38,39]],['Atmosphere',[40,42,43,47,49,51,81,85,86,87]],['Characters',[53,54,55,56,57,58,59,60,61,63]],['Equipment',[66,67,68,69,70,73,74,75,77,82]]]
+const groups=[['Architecture',[1,2,3,4,5,6,7,8,9,10,11,12]],['Landscape',[13,14,16,17,18,19,20,21,22,23,24]],['Props',[28,29,30,31,32,33,34,35,350,36,37,38,39]],['Atmosphere',[40,42,43,47,49,51,81,85,86,87]],['Characters',[53,54,55,56,57,58,59,60,61,63]],['Equipment',[66,67,68,69,70,73,74,75,77,82]],...gardens]
 const places=points.map(([name,sub,x,z])=>({name,sub,x,z}))
 const rune=new T.Mesh(new T.RingGeometry(.362,.39,40),new T.MeshBasicMaterial({color:0xffde8c,side:T.DoubleSide,transparent:true,depthWrite:false}))
 rune.rotation.x=-PI/2;rune.visible=false
@@ -52,6 +53,7 @@ function init(){
 }
 function refs(){renderer.setSize(innerWidth,innerHeight,false)}
 function shade(){
+ lightScenery(gl)
  const [sky,key,bg,sun]=[[1.57,2.29,0x244139,0xfff0dc],[.95,1.14,0x142d3c,0xffa05a],[1.43,.81,0x415759,0xd5e7ff]][gl]
  lights.hemi.intensity=sky;lights.hemi.color.set([0xfff9ef,0x89acff,0xccdaf6][gl])
  lights.key.intensity=key;lights.key.color.set(sun);lights.rim.intensity=gl===1?.63:.78
@@ -204,6 +206,7 @@ const rack=new T.Group()
 study.add(plinth,gridLines,rack)
 let modelCache={},saved,modelTarget=1
 function viewRow(){
+ for(const item of rack.children)if(item.userData.exhibitPlant)item.geometry.dispose()
  rack.clear();viewItems=[]
  const ids=groups[group][1]
  if(!ids.includes(selected))selected=ids[0]
@@ -230,7 +233,10 @@ function viewRow(){
    active(b,id===selected&&!line)
    if(id===selected)requestAnimationFrame(()=>b.scrollIntoView({block:'nearest',inline:'center'}))
  }
- ;[...$('groups').children].forEach((b,i)=>active(b,i===group))
+ ;[...$('groups').children].forEach((b,i)=>{
+    active(b,i===group)
+    if(i===group)b.scrollIntoView({block:'nearest',inline:'nearest'})
+ })
  $('work').textContent=groups[group][0].toUpperCase()+'  /  '+(line?ids.length+' MODELS':(ids.indexOf(selected)+1)+' OF '+ids.length)
  $('item').textContent=line?'Side by side':records.get(selected).name
  active($('row'),line);$('row').textContent=line?'Single':'Line up'
@@ -440,9 +446,10 @@ async function run(){
  init()
  $('progress').textContent='Building roofs, stonework and trees…'
  await new Promise(r=>setTimeout(r,48))
+ const [rider]=await Promise.all([player(),prepareScenery()])
  world=makeWorld(scene)
  $('progress').textContent='Preparing the rider and workshop…'
- const [h,shop,horse]=await Promise.all([player(),world.loaded,world.horseReady])
+ const [h,shop,horse]=await Promise.all([rider,world.loaded,world.horseReady])
  hero=h;modelCache={1:shop,63:horse}
  scene.add(hero.root);shadow=world.shadow(0,0,.96,.61)
  grid=new Uint8Array(gridX*gridY)
@@ -455,7 +462,21 @@ async function run(){
     o.userData.bounds=box
  }
  for(const o of world.all.children)if(o.userData.label)o.userData.h=new T.Box3().setFromObject(o).max.y
- controls();shade();jump(0)
+ controls();shade()
+ const stops=new Map([['dock',10],['fields',2],['bridge',1],['pavilion',3],['grove',4],['winter',7],['market',0]])
+ function openStop(){
+   if(location.hash==='#trees'){
+     group=groups.findIndex(([key])=>key==='Trees');selected=groups[group][1][0];line=true
+     if(show)viewRow();else gallery()
+     return
+   }
+   const target=stops.get(location.hash.slice(1))
+   if(target!==undefined){if(show)gallery();jump(target)}
+   else {if(show)gallery();jump(0)}
+ }
+ jump(0)
+ if(location.hash)openStop()
+ addEventListener('hashchange',openStop)
  renderer.shadowMap.needsUpdate=true
  $('progress').textContent='Drawing the village…'
  await new Promise(r=>setTimeout(r,32))

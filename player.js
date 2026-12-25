@@ -1,7 +1,7 @@
 import {Stage} from './stage.js'
 import {T,V,PI,Model,brass} from './shape.js'
 import {rig,clips} from './rig.js'
-import {create} from './catalog.js'
+import {create} from './catalog.js?v=8'
 import {dao} from './actors.js'
 const outfit=['crane42','face','neck']
 const options={Bare:[0,16],'Jian':[3,17],'Dao':[3,17],'Staff':[6,18],'Spear':[6,18],'Hammers':[9,19]}
