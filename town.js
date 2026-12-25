@@ -228,7 +228,7 @@ function viewRow(){
  for(const id of ids){
    const b=make('items',records.get(id).name,()=>{selected=id;line=false;viewRow()})
    active(b,id===selected&&!line)
-   if(id===selected)b.scrollIntoView({block:'nearest',inline:'center'})
+   if(id===selected)requestAnimationFrame(()=>b.scrollIntoView({block:'nearest',inline:'center'}))
  }
  ;[...$('groups').children].forEach((b,i)=>active(b,i===group))
  $('work').textContent=groups[group][0].toUpperCase()+'  /  '+(line?ids.length+' MODELS':(ids.indexOf(selected)+1)+' OF '+ids.length)
@@ -239,6 +239,7 @@ function gallery(){
  closeMenus();$('toast').hidden=true;keys.clear();show=!show
  active($('collection'),show)
  $('collection').querySelector('span').textContent=show?'Town':'Models'
+ $('collection').setAttribute('aria-label',show?'Return to town':'Model gallery')
  $('collection').querySelector('b').hidden=show
  $('hud').classList.toggle('collect',show);$('showroom').hidden=!show
  world.all.visible=!show;hero.root.visible=!show;study.visible=show;rune.visible=false
@@ -289,13 +290,13 @@ function controls(){
  $('collection').onclick=gallery
  $('location').onclick=()=>{
     if(show)return
-    const open=$('stops').hidden;closeMenus();$('stops').hidden=!open;$('location').setAttribute('aria-expanded',open)
+    const open=$('stops').hidden;closeMenus();$('stops').hidden=!open;$('location').setAttribute('aria-expanded',open);if(open)[...$('list').children].forEach((b,i)=>active(b,i===stop))
  }
  $('day').onclick=()=>{gl=(gl+1)%3;shade()}
  $('visit').onclick=()=>jump(stop+1)
  $('ride').onclick=()=>{closeMenus();equip(hero.mounted?held:'Jian',!hero.mounted)}
  $('gear').onclick=()=>{const open=$('loadout').hidden;closeMenus();$('loadout').hidden=!open;active($('gear'),open)}
- $('tags').onclick=()=>{labels=!labels;active($('tags'),labels)}
+ $('tags').onclick=()=>{labels=!labels;active($('tags'),labels);if(labels)toast('Select a label to inspect its model')}
  $('help').onclick=()=>{closeMenus();$('instructions').showModal()}
  $('close').onclick=()=>$('instructions').close()
  $('plus').onclick=()=>zoomBy(1.2);$('minus').onclick=()=>zoomBy(1/1.2)
@@ -318,7 +319,7 @@ function controls(){
    if(key==='u'&&!e.repeat){$('hud').hidden=!$('hud').hidden;return}
    if(key==='h'&&!e.repeat){$('help').click();return}
    if(show){if(key==='arrowright')step(1);if(key==='arrowleft')step(-1);return}
-   if(key==='tab'){e.preventDefault();if(!e.repeat)jump(stop+(e.shiftKey?-1:1));return}
+   if(key==='tab'&&document.activeElement===document.body&&!e.shiftKey){e.preventDefault();if(!e.repeat)jump(stop+1);return}
    if(['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].includes(key)){keys.add(key);e.preventDefault();return}
    const k={n:'reset',0:'zoom',e:'gear',m:'ride',l:'tags','+':'plus','-':'minus'}[key]
    if(k&&!e.repeat)$(k).click()
@@ -371,7 +372,18 @@ function tags(){
    used.push([x,y])
    if(!div.children[i])div.append(document.createElement('span'))
    const el=div.children[i++]
-   el.textContent=name;el.className=hot?'hot':''
+   if(el.textContent!==name){
+      el.textContent=name;el.className=hot?'hot':''
+      el.title='Inspect '+name
+      el.setAttribute('role','button');el.tabIndex=0
+      el.onclick=()=>{
+         const id=data.find(row=>row[1]===name)?.[0]
+         if(!id)return
+         group=groups.findIndex(row=>row[1].includes(id));selected=id;line=false
+         if(show)viewRow();else gallery()
+      }
+      el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}
+   }
    el.style.left=x+'px';el.style.top=y+'px'
  }
  if(!$('hud').hidden){

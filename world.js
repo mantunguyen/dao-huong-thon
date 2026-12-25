@@ -140,7 +140,7 @@ export function makeWorld(scene){
    if(id===16||id===18||id===24||id===118||id===124||id===12||id===47||id===110||id===3||id===8||id===2||id===36||id===19||typeof id==='object'&&o.name==='Procedural 10')lots.push(o)
    if(typeof id==='number'&&id>=53&&id<=61){actors.push(o);o.userData.base=size}
    if(typeof id==='number'&&records.has(id))marks.push([id,x,z])
-   if([56,55,54,57,59,60,61,32,36,28,53,58,2,9].includes(id))o.userData.label=records.get(id).name
+   if([56,55,54,57,59,60,61,32,36,28,53,58,2,9,35,37,34,43,38,82,3,8,86,7].includes(id))o.userData.label=records.get(id).name
    return o
  }
  function halo(x,y,z,color=0xffb041,size=1.66){
@@ -191,8 +191,8 @@ export function makeWorld(scene){
  // Existing workshop footprint. Individual modules have their own transforms.
  block(-6.82,-4.84,6.84,5.07);block(-4.847,-1.694,2.98,1.73);block(-8.79,-1.91,2.36,1.801)
  shadow(-6.83,-3.643,12.3,10.2)
- const loaded=workshop().then(o=>{add(o,-6.779,-3.817);return o})
- const horseReady=stable().then(o=>{add(o,-16.13,4.21,-48,1.13,2.186);return o})
+ const loaded=workshop().then(o=>{add(o,-6.779,-3.817);o.userData.label='Workshop';return o})
+ const horseReady=stable().then(o=>{add(o,-16.13,4.21,-48,1.13,2.186);o.userData.label='Loose horse';return o})
  for(let [x,z,a] of [[-1.67,-6.01,-24],[1.77,4.65,-25],[-10.837,2.779,27],[8.04,3.281,12],[17.976,.618,170],[.79,12.23,0],[-16.91,-7.393,32],[22.64,11.749,24],[-4.81,-13.39,-12]]){
    add(33,x,z,a,.175,.176);halo(x+1.038*cos(a*radians),3.785,z-1.038*sin(a*radians))
  }

@@ -97,3 +97,12 @@ dl{display:grid;grid-template-columns:116px 1fr;gap:13px}dt{color:var(--gold);fo
 #loadout{bottom:75px}
 }
 @media(max-height:520px){#compass,#hint{display:none}#groups{top:62px}#exhibit{bottom:63px}#items{bottom:4px}#rail{bottom:4px}#items button,#groups button{padding:6px}}
+
+#labels span{cursor:pointer;pointer-events:auto}
+#labels span:hover,#labels span:focus-visible{background:#f3d595;color:#112020}
+@media(max-width:870px){
+ #actions #collection span{display:block;font-size:12px}
+ #actions #collection b{display:none}
+ .collect #actions #collection i{display:none}
+}
+@media(max-width:373px){#location{max-width:40vw}#location h1{font-size:14px}#location small{font-size:7px;letter-spacing:.5px}#actions{gap:3px}#actions button{padding:8px}}

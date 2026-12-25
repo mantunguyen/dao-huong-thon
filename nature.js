@@ -68,17 +68,17 @@ function tree(m,snow=false,distant=false){
 function bamboo(m){
  const r=m.r
  for(let j=0;j<5;j++){
-  const x=r(-.64,-.22),z=r(-.42,.45),h=r(4.1,5.98),dx=.21+j*.024+r(-.069,.069)
+  const x=r(-1.45,-1.12),z=r(-.21,.22),h=4.12+j*.371+r(-.151,.16),dx=.143+j*.049+r(-.032,.041)
   for(let i=0;i<11;i++){
    const y=h*i/11,b=h*(i+1)/11,p=[x+y*dx,y,z],e=[x+b*dx,b,z]
-   m.rod(col(0x658037,r(.73,1.1)),p,e,.041-i*.002,7)
+   m.rod(col(0x658037,r(.73,1.1)),p,e,.048-i*.002,7)
    m.rod(0x9ab454,e,[e[0],e[1]+.024,e[2]],.05-i*.002,7)
-   if(i<6)continue
-   let a=i*2.399+j,w=r(.669,1.53),u=w*cos(a),v=w*sin(a)
+   if(i<(j<2?5:7))continue
+   let a=i*2.399+j,w=r(.687,1.34),u=cos(a)>0?w*(1.27+.52*cos(a)):w*.613*cos(a),v=w*.877*sin(a)
    m.tube(0x577134,[p,[p[0]+u*.58,y+.43,z+v*.63],[p[0]+u,y+.36,z+v]],[.025,.015,.003],5)
    for(let k=0;k<26;k++){
      let t=r(.33,1.13)
-     leaf(m,p[0]+t*u,y+.37+r(-.156,.17),z+t*v,r(.131,.296),r(-.42,.09),.028,a+r(-1.4,1.4),col(0x689338,r(.43,1.28)))
+     leaf(m,p[0]+t*u,y+.37+r(-.156,.17),z+t*v,r(.135,.324),r(-.416,.174),.035,a+r(-1.4,1.4),col(0x689338,r(.43,1.28)))
    }
   }
  }
