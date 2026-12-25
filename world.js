@@ -3,6 +3,7 @@ import {create,records,light,workshop,stable} from './catalog.js?v=8'
 import {plantId as plant} from './scenery08.js'
 import {grass,rock} from './nature.js'
 import {lamp} from './props.js'
+import {landscape,surfaceHeight,rootShade,river} from './land09.js'
 const radians=PI/180
 export const points=[
  ['Market square','Tiệm Binh Khí',-1.22,1.34,9,35,1],
@@ -26,61 +27,7 @@ export const ground=(x,z)=>{
    const deck=Math.max(17.75-x,Math.min(8.38-z,22.28-x))
    return .353*clamp(Math.min(z-5.08,15.06-z,x-14.44,deck)*5)
  }
- return 0
-}
-function mapTexture(){
- const n=2048,c=document.createElement('canvas');c.width=c.height=n
- const g=c.getContext('2d'),a=g.createImageData(n,n),p=a.data,r=random(789)
- const make=(size)=>{
-    let t=Float32Array.from({length:size*size},()=>r(-1,1))
-    return (x,y)=>{x*=size/n;y*=size/n;let i=x|0,j=y|0,k=(j*size+i),w=(k+size)%t.length
-       return mix(mix(t[k],t[k+1]||0,x-i),mix(t[w],t[w+1]||0,x-i),y-j)}
- }
- const noise=[8,28,64,137,375].map(make)
- for(let i=0,k=0;i<n;i++)for(let j=0;j<n;j++){
-   const x=j/32-32,z=i/32-32
-   const [a,b,h,s,q]=noise.map(f=>f(j,i)),w=a*.38+b*.39+h*.21+s*.113
-   const d=track(x,z),grit=.93+q*.136+w*.26+r(-.127,.147)
-   let grass=clamp((d-1.36+1.53*w+.18*q)*1.38)
-   let earth=clamp((abs(x-13)-3.56)*1.5+w)
-   const cool=clamp((-z-x*.33-19+2*w)*.51)
-   const red=mix(mix(104,153,earth),87+b*21,grass),green=mix(mix(99,122,earth),117+h*16,grass),blue=mix(mix(72,83,earth),56+w*22,grass)
-   p[k++]=mix(red,174,cool)*grit;p[k++]=mix(green,189,cool)*grit;p[k++]=mix(blue,184,cool)*grit;p[k++]=255
- }
- g.putImageData(a,0,0)
- // Stone street, staggered joints, chipped edges and wheel ruts.
- g.save();g.translate(1024,1024);g.scale(32,32)
- function pavers(x,z,w,h){
-    const nx=Math.round(w/.866),ny=Math.round(h/.521),u=w/nx,v=h/ny
-    for(let i=0;i<ny;i++)for(let j=0;j<nx;j++){
-     const l=x+(j+(i%2)*.49)*u,y=z+i*v
-     if(j===nx-1&&i%2)continue
-     const gray=r(84,127),d=r(.019,.067)
-     g.fillStyle='#353732';g.fillRect(l,y,u+.005,v+.005)
-     g.beginPath();g.moveTo(l+d,y);g.lineTo(l+u-.027,y+.01);g.lineTo(l+u-.009,y+v-d);g.lineTo(l+u-d,y+v-.018);g.lineTo(l+.017,y+v-.023);g.lineTo(l+.008,y+d);g.closePath()
-     g.fillStyle='rgb('+gray+','+(gray-5)+','+(gray-16)+')';g.fill()
-     g.fillStyle='#e1d2ad67';g.fillRect(l+.038,y+.003,u-.069,.03)
-     if(r()<.18){g.strokeStyle='#37383068';g.lineWidth=.018;g.beginPath();g.moveTo(l+.26,y);g.lineTo(l+.36,y+.143);g.lineTo(l+.244,y+.199);g.lineTo(l+.314,y+.34);g.stroke()}
-    }
- }
- pavers(-9,-5,18,11);pavers(-1.65,-16,3.7,11);pavers(-1.68,6,3.72,12);pavers(-9,-12,4,5);pavers(-21,-18,4,5)
- g.restore()
- const b=g.getImageData(0,0,n,n)
- for(let k=0;k<p.length;k+=4)if(b.data[k]!==p[k]){
-  const x=k/4%n,y=Math.floor(k/4/n),br=r(.86,1.14)+noise[4](x,y)*.13+noise[2](x,y)*.08
-  const stain=noise[0](x,y)+noise[1](x,y)*.69+noise[2](x,y)*.23+noise[4](x,y)*.39
-  for(let t=0;t<3;t++)b.data[k+t]*=br*(1+stain*.13)*(t===0?.957:t===2?1.073:1)
-  if(stain<-.58){
-    b.data[k]*=.86;b.data[k+1]*=1.035;b.data[k+2]*=.9
-  }
- }
- g.putImageData(b,0,0)
- const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
- return tex
-}
-function meshPlane(w,h,mat,x,y,z){
- const o=new T.Mesh(new T.PlaneGeometry(w,h),mat)
- o.rotation.x=-PI/2;o.position.set(x,y,z);o.receiveShadow=true;return o
+ return surfaceHeight(x,z)
 }
 export function blob(){
  const c=document.createElement('canvas');c.width=c.height=96
@@ -91,35 +38,24 @@ export function blob(){
 export function makeWorld(scene){
  const rng=random(1337),marks=[],blockers=[],lots=[],moves=[],glows=[],actors=[],flames=[],all=new T.Group()
  scene.add(all)
- const groundMap=mapTexture()
- for(let [x,w] of [[-11.2,41.6],[24.2,15.6]]){
-   const mat=new T.MeshStandardMaterial({map:groundMap,roughness:.95})
-   const field=meshPlane(w,64,mat,x,-.025,0),uv=field.geometry.attributes.uv
-   for(let i=0;i<4;i++)uv.setX(i,(uv.getX(i)*w+x-w/2+32)/64)
-   all.add(field)
- }
+ landscape(all)
  const clock={value:0}
- const waterMat=new T.MeshPhongMaterial({color:0x266c69,shininess:44,specular:0x8bcad0})
- waterMat.onBeforeCompile=s=>{
-    s.uniforms.elapsed=clock
-    s.vertexShader='varying vec2 riv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nriv=position.xy;')
-    s.fragmentShader='varying vec2 riv;uniform float elapsed;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      float t=elapsed;
-      vec2 p=riv;
-      float n=sin(p.x*2.7+p.y*.86+sin(p.y*3.2+t*1.12))+sin(3.17*p.y+t+p.x*.84);
-      float k=sin(7.6*p.x+p.y*1.7+2.*n-t)+sin(6.*p.y+t*1.2+1.4*n);
-      float foam=smoothstep(1.65,1.99,k)*smoothstep(1.35,2.56,n);
-      float shallows=smoothstep(1.15,3.4,abs(p.x)+.22*n+.06*k);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.123,.332,.261),shallows);
-      diffuseColor.rgb*=.95+.133*n+.048*k;
-      diffuseColor.rgb+=vec3(.32,.52,.52)*(foam+.51*smoothstep(2.87,3.21,abs(p.x)+.213*k));
-      `)
- }
- const water=new T.Mesh(new T.PlaneGeometry(6.91,64,42,188),waterMat)
- water.position.set(13,-.217,0);water.rotation.x=-PI/2;water.receiveShadow=true;all.add(water)
+ all.add(river(clock))
  const delta=blob(),shade=new T.MeshBasicMaterial({map:delta,transparent:true,opacity:.47,depthWrite:false,color:0x150f06})
  function shadow(x,z,w,d,y=.012){
-   const o=meshPlane(w,d,shade,x,y,z);all.add(o);return o
+   const o=new T.Mesh(new T.PlaneGeometry(w,d,Math.max(6,Math.ceil(5*w)),Math.max(6,Math.ceil(5*d))),shade)
+   o.rotation.x=-PI/2;o.position.set(x,y,z);o.name='Ground contact';all.add(o)
+   o.userData.project=(sample,offset)=>{
+      const p=o.geometry.attributes.position,c=cos(o.rotation.z),s=sin(o.rotation.z)
+      for(let i=0;i<p.count;i++){
+        let u=p.getX(i)*o.scale.x,v=p.getY(i)*o.scale.y
+        const h=sample(o.position.x+c*u-s*v,o.position.z-v*c-u*s)
+        p.setZ(i,h+offset-o.position.y)
+      }
+      p.needsUpdate=true
+   }
+   o.userData.project(surfaceHeight,.01)
+   return o
  }
  function block(x,z,w,d,a=0){
     const u=cos(a*radians),v=sin(a*radians)
@@ -138,10 +74,15 @@ export function makeWorld(scene){
    const o=typeof id==='number'?create(id,true):id
    // Some source models are authored on a diagonal. Keep colliders on the map axes.
    const align=({4:45,5:-45,12:-44,16:-44,36:-45})[id]||0
-   o.position.set(x,h-(id===3?.07:0),z);o.rotation.y=(a+align)*radians;o.scale.setScalar(size);all.add(o)
+   const anchored=typeof id==='number'&&![2,3,4,5,6,7,8,9,10,11,12,14,16,23,35,350,42,43,49,85,86,87,110].includes(id)
+   const rise=anchored?surfaceHeight(x,z):0
+   o.position.set(x,h+rise-(id===3?.07:0),z);o.rotation.y=(a+align)*radians;o.scale.setScalar(size);all.add(o)
+   if(o.userData.canopy||id===17||id===20)rootShade(x,z,1.12*size,.91*size,.49)
+   else if(id>10000||id===21||id===115)rootShade(x,z,.58*size,.45*size,.28)
    if(w>0){
      block(x,z,w,d||w,a)
-     shadow(x,z,w*1.57+.38,(d||w)*1.57+.38).rotation.z=a*radians
+     const contact=shadow(x,z,w*1.57+.38,(d||w)*1.57+.38)
+     contact.rotation.z=a*radians;contact.userData.project(surfaceHeight,.009)
    }
    if(o.userData.canopy||id===16||id===18||id===24||id===118||id===124||id===12||id===47||id===110||id===3||id===8||id===2||id===36||id===19||typeof id==='object'&&o.name==='Procedural 10')lots.push(o)
    if(typeof id==='number'&&id>=53&&id<=61){actors.push(o);o.userData.base=size}
@@ -286,15 +227,11 @@ export function makeWorld(scene){
  add(16,13,-16.77,0,5,2,0,1.17);add(16,9.4,-17.91,12,3.92,2.6);add(16,18.116,-16.979,-7,3.216,1.362);add(42,13,-14.342,180,0,0,-.319)
  const mist=[]
  for(let i=0;i<39;i++){
-   const b=halo(rng(10.98,15.064),.16,rng(-14.977,-13.931),0xaee1e6,rng(.63,1.59))
+   const b=halo(rng(10.98,15.064),.16,rng(-14.977,-13.931),0x9ac7cb,rng(.53,1.33))
    mist.push(b)
  }
- const white=new Model(715)
- for(let i=0;i<113;i++){
-   let x=rng(-1.764,1.788),z=rng(-.541,.65),h=rng(.018,.311)
-   white.oval(col(0xbbe3e0,rng(.57,1.33)),x,h,z,.143,.163,.164,0,5,4)
- }
- add(white.mesh('Spray'),13,-14.263,0,0,0,-.179)
+ // Preserve the layout seed after replacing 113 spray particles (xyz and tint) with foam.
+ for(let i=0;i<113*4;i++)rng()
  for(let p of [[-21,-3],[-14,13.68],[-10,7.34],[9.6,-15],[15.99,-13.174],[19,-13.912],[26,-8],[-23.6,11.52]])add(17,p[0],p[1],rng(-177,177),1.23,1.44)
  for(let x=-28;x<28;x+=3.4)for(let z of [-23.4,23.81]){
    const pos=z+rng(-.566,.66),yaw=rng(-165,165),size=rng(.836,1.28)
@@ -306,8 +243,9 @@ export function makeWorld(scene){
  for(let s of [-1,1])for(let k=0;k<148;k++){
    const z=rng(-22,22),x=13+s*rng(3.23,3.585)
    if(abs(z-2)<1.37||abs(z-10)<5&&s===1)continue
+   rootShade(x,z,1.04,.84,.48)
    rock(banks,x,-.55,z,rng(.23,.531),rng(.56,.93),rng(.217,.552),0x817662,k)
-   if(k%3)grass(flower,x+.414*s,z,.25,rng(.22,.68),0x6a772a,.021,6)
+   if(k%3)grass(flower,x+.414*s,z,.25,rng(.22,.68),0x6a772a,surfaceHeight(x+.414*s,z)-.018,6)
  }
  add(banks.mesh('Riverbank'),0,0);add(flower.mesh('Reeds'),0,0)
  for(let i=0;i<227;i++){
@@ -325,12 +263,12 @@ export function makeWorld(scene){
  const verge=new Model(531),vr=verge.r
  for(let i=0;i<4900;i++){
    const x=vr(-28,28),z=vr(-22,21)
-   if(ground(x,z)>0||abs(x-13)<3.21||track(x,z)<1.41||abs(x)<9&&z>-5&&z<6||x>22&&z>4&&z<14||!pass(x,z))continue
-   grass(verge,x,z,vr(.063,.29),vr(.047,.249),col(0x697a2d,vr(.64,1.39)),.006,5)
+   if(ground(x,z)>.3||abs(x-13)<3.53||track(x,z)<1.41||abs(x)<9&&z>-5&&z<6||x>22&&z>4&&z<14||!pass(x,z))continue
+   grass(verge,x,z,vr(.063,.29),vr(.047,.249),col(0x697a2d,vr(.64,1.39)),surfaceHeight(x,z)-.009,5)
    if(i%6===0)for(let k=0;k<3;k++){
-    const u=x+vr(-.19,.19),v=z+vr(-.14,.14),h=vr(.111,.221)
-    verge.rod(0x606b24,[u,0,v],[u,h,v],.006,3)
-    verge.oval(i%4===0?0xffd267:0xf8e9c6,u,h,v,.031,.033,.031,0,5,3)
+    const u=x+vr(-.19,.19),v=z+vr(-.14,.14),h=vr(.111,.221),y=surfaceHeight(u,v)
+    verge.rod(0x606b24,[u,y-.009,v],[u,y+h,v],.006,3)
+    verge.oval(i%4===0?0xffd267:0xf8e9c6,u,h+y,v,.031,.033,.031,0,5,3)
    }
  }
  const low=add(verge.mesh('Meadow'),0,0);low.castShadow=false
@@ -354,17 +292,8 @@ export function makeWorld(scene){
    m.face(0xc5622e,[[-.05,0,-.245],[.06,0,-.24],[0,0,-.104]])
    fishes.push(add(m.mesh('Koi'),13,-5))
  }
- const foam=new Model(161)
- for(let j=0;j<341;j++){
-   const x=rng(-3.229,3.229),z=rng(-20,20)
-   foam.face(col(0x98e2dc,rng(.54,.91)),[[x,0,z],[x+.121,0,z+.19],[x+.143,0,z+.205]])
- }
- const spray=add(foam.mesh('Foam'),13,0,0,0,0,-.171);spray.castShadow=false
  function tick(t,night){
    clock.value=t
-   const p=water.geometry.attributes.position
-   for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getY(i);p.setZ(i,.041*sin(x*3+z*2+t*1.42)+.022*sin(z*4+t*2.913+x*1.318))}
-   p.needsUpdate=true;water.geometry.computeVertexNormals();spray.position.z=(t*.481)%4
    for(let i=0;i<fishes.length;i++){
      const q=t*.488+i*3.5,o=fishes[i];o.position.set(13+1.92*cos(q),-.205,-5+i*1.26+2.514*sin(q));o.rotation.y=-q
    }
@@ -373,7 +302,7 @@ export function makeWorld(scene){
    }
    for(let j=0;j<mist.length;j++){
      let o=mist[j],a=(j*.392+t*.41)%1
-     o.material.opacity=.31*sin(PI*a)
+     o.material.opacity=.106*sin(PI*a)
      o.position.y=.072+a*.81
    }
    for(const [o,y,h,v] of flames){let a=(t*1.36+v)%1;o.position.y=y+h*(.18+.83*a);o.scale.y=h*(.29+.28*sin(PI*a));o.material.opacity=.78*(1-a)}

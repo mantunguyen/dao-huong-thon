@@ -1,6 +1,7 @@
 import {T,V,PI,TAU,clamp,mix,sin,cos,min,max,hypot,random,abs} from './shape.js'
 import {prepareScenery,gardens,lightScenery} from './scenery08.js'
-import {makeWorld,points,ground} from './world.js?v=8'
+import {makeWorld,points,ground} from './world.js?v=9'
+import {prepareLand} from './land09.js'
 import {create,records,light,data,tNow} from './catalog.js?v=8'
 import {player} from './player.js?v=8'
 const $=id=>document.getElementById(id),canvas=$('game'),rad=PI/180
@@ -128,8 +129,8 @@ function go(x,z){
  rune.position.set(gx,ground(gx,gz)+.035,gz);rune.visible=true;clickTime=time
 }
 function closeMenus(){for(let key of ['stops','loadout'])$(key).hidden=true;$('location').setAttribute('aria-expanded',false);active($('gear'),false)}
-function jump(i){
- closeMenus();stop=(i+points.length)%points.length;const [name,,x,z,yaw,p,s]=points[stop]
+function jump(i,view){
+ closeMenus();stop=(i+points.length)%points.length;const [name]=points[stop], [x,z,yaw,p,s]=view||points[stop].slice(2)
  const [u,v]=walkable(x,z)
  route=[];rune.visible=false;hero.root.position.set(u,ground(u,v),v);facing=yaw*rad+.64;hero.root.rotation.y=facing
  focus.copy(hero.root.position);focus.y+=1.19
@@ -163,6 +164,7 @@ function advance(dt){
  hero.root.rotation.y+=Math.atan2(sin(facing-hero.root.rotation.y),cos(facing-hero.root.rotation.y))*(1-Math.exp(-dt*18))
  p.y=ground(p.x,p.z);hero.tick(dt,moving)
  shadow.position.set(p.x,p.y+.013,p.z);shadow.scale.set(hero.mounted?1.74:1,hero.mounted?2.46:1,1)
+ shadow.userData.project(ground,.014)
  if(!route.length&&time-clickTime>.24)rune.visible=false
  rune.scale.setScalar(1+.14*sin(time*6))
  focus.lerp(V(p.x,p.y+(hero.mounted?1.56:1.17),p.z),1-Math.exp(-dt*9))
@@ -359,7 +361,14 @@ function controls(){
      const ray=new T.Raycaster()
      ray.setFromCamera({x:e.x*2/innerWidth-1,y:1-e.y*2/innerHeight},camera)
      const v=ray.ray.intersectPlane(new T.Plane(V(0,1,0),0),V())
-     if(v)go(v.x,v.z)
+     if(v){
+       const plane=new T.Plane(V(0,1,0))
+       for(let k=0;k<3;k++){
+          plane.constant=-ground(v.x,v.z)
+          ray.ray.intersectPlane(plane,v)
+       }
+       go(v.x,v.z)
+     }
    }
    drag=null
  }
@@ -446,7 +455,7 @@ async function run(){
  init()
  $('progress').textContent='Building roofs, stonework and trees…'
  await new Promise(r=>setTimeout(r,48))
- const [rider]=await Promise.all([player(),prepareScenery()])
+ const [rider]=await Promise.all([player(),prepareScenery(),prepareLand()])
  world=makeWorld(scene)
  $('progress').textContent='Preparing the rider and workshop…'
  const [h,shop,horse]=await Promise.all([rider,world.loaded,world.horseReady])
@@ -463,11 +472,16 @@ async function run(){
  }
  for(const o of world.all.children)if(o.userData.label)o.userData.h=new T.Box3().setFromObject(o).max.y
  controls();shade()
- const stops=new Map([['dock',10],['fields',2],['bridge',1],['pavilion',3],['grove',4],['winter',7],['market',0]])
+ const stops=new Map([['dock',10],['fields',2],['bridge',1],['pavilion',3],['grove',4],['waterfall',8],['winter',7],['market',0]])
  function openStop(){
    if(location.hash==='#trees'){
      group=groups.findIndex(([key])=>key==='Trees');selected=groups[group][1][0];line=true
      if(show)viewRow();else gallery()
+     return
+   }
+   if(location.hash==='#riverbank'){
+     if(show)gallery()
+     jump(8,[18.76,-7.62,-21,34,(client()?1.24:2.32)/baseZoom()])
      return
    }
    const target=stops.get(location.hash.slice(1))
