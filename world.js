@@ -13,12 +13,17 @@ export const points=[
  ['Cavern','Tiến Cúc Động',-20,-10.66,10,36,.72],
  ['High pass','Winter grove',-11,-16.99,-31,44,1],
  ['Waterfall','Mountain spring',17.12,-10.36,12,32,.8],
- ['Training ground','Rivals & companions',2.52,-15.91,27,47,.92]
+ ['Training ground','Rivals & companions',2.81,-16.462,8,54,.98]
 ]
 // Map 04 and neighbouring biome samples condensed into a small exhibition route.
-const zone=(x,z)=>x>9.6&&x<16.4&&abs(z-2)>1.01
+const zone=(x,z)=>x>9.6&&x<16.4&&abs(z-2)>.88&&!(x>14.63&&z>=4.93&&z<=15.3)
 const track=(x,z)=>min(abs(z-2),abs(x-.1),abs(x+14),abs(z+9.53),abs(x-22))
-export const ground=(x,z)=>x>8&&x<18&&abs(z-2)<1.25?.354*clamp(min(x-8,18-x)*1.92):0
+export const ground=(x,z)=>{
+ if(x>8&&x<18&&abs(z-2)<1.25)return .354*clamp(min(x-8,18-x)*1.92)
+ if(z>4.79&&z<15.49&&x>14.4&&x<17.73||z>4.79&&z<6.91&&x>16.97&&x<22.93)
+   return .353*clamp(min(z-4.79,15.49-z,x-14.4,max(17.73-x,min(6.91-z,22.93-x)))*3.4)
+ return 0
+}
 function mapTexture(){
  const n=2048,c=document.createElement('canvas');c.width=c.height=n
  const g=c.getContext('2d'),a=g.createImageData(n,n),p=a.data,r=random(789)
@@ -93,7 +98,7 @@ export function makeWorld(scene){
  const waterMat=new T.MeshPhongMaterial({color:0x266c69,shininess:44,specular:0x8bcad0})
  waterMat.onBeforeCompile=s=>{
     s.uniforms.elapsed=clock
-    s.vertexShader='varying vec2 riv;\\n'.replace('\\n','\n')+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nriv=position.xy;')
+    s.vertexShader='varying vec2 riv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nriv=position.xy;')
     s.fragmentShader='varying vec2 riv;uniform float elapsed;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       float t=elapsed;
       vec2 p=riv;
@@ -132,7 +137,7 @@ export function makeWorld(scene){
      block(x,z,w,d||w,a)
      shadow(x,z,w*1.57+.38,(d||w)*1.57+.38).rotation.z=a*radians
    }
-   if(id===18||id===24||id===118||id===124||id===12||id===47||id===110||id===3||id===8||id===2||id===36||id===19||typeof id==='object'&&o.name==='Procedural 10')lots.push(o)
+   if(id===16||id===18||id===24||id===118||id===124||id===12||id===47||id===110||id===3||id===8||id===2||id===36||id===19||typeof id==='object'&&o.name==='Procedural 10')lots.push(o)
    if(typeof id==='number'&&id>=53&&id<=61){actors.push(o);o.userData.base=size}
    if(typeof id==='number'&&records.has(id))marks.push([id,x,z])
    if([56,55,54,57,59,60,61,32,36,28,53,58,2,9].includes(id))o.userData.label=records.get(id).name
@@ -167,9 +172,9 @@ export function makeWorld(scene){
  add(37,-9.56,1.17,39,2.14,.98)
  add(31,-8.17,1.84,-27);add(30,-9.41,2.39,-22,.65,.613)
  add(33,-3.62,-1.521,154,.226,.16);halo(-4.53,3.819,-1.951)
- add(32,.493,-4.19,-36,1.29,.754)
+ add(32,-13.17,-3.89,34,1.29,.754)
  add(20,-7.561,5.64,52,.62,.71)
- add(18,-8.804,8.57,-46,.71,.74,0,.92)
+ add(18,-11.36,8.831,-46,.71,.74,0,.905)
  for(let i=0;i<3;i++)add(4,-6.552+3.1*i,6.269,0,3.051,.214)
  add(19,-9.886,4.831,6,.6,.6)
  add(38,6.612,5.931,-12,2.414,.4)
@@ -188,7 +193,7 @@ export function makeWorld(scene){
  shadow(-6.83,-3.643,12.3,10.2)
  const loaded=workshop().then(o=>{add(o,-6.779,-3.817);return o})
  const horseReady=stable().then(o=>{add(o,-16.13,4.21,-48,1.13,2.186);return o})
- for(let [x,z,a] of [[-1.67,-6.01,-24],[1.77,4.65,-25],[-10.837,2.779,27],[8.04,3.281,12],[17.976,.618,170],[.79,12.23,0],[-16.91,-7.393,32],[22.64,11.749,24],[-.91,-14.31,-12]]){
+ for(let [x,z,a] of [[-1.67,-6.01,-24],[1.77,4.65,-25],[-10.837,2.779,27],[8.04,3.281,12],[17.976,.618,170],[.79,12.23,0],[-16.91,-7.393,32],[22.64,11.749,24],[-4.81,-13.39,-12]]){
    add(33,x,z,a,.175,.176);halo(x+1.038*cos(a*radians),3.785,z-1.038*sin(a*radians))
  }
  for(const [x,z,a] of [[-17,-3.48,0],[-23,6.03,PI/2],[-4.86,16.4,PI],[24.44,-4,-PI/2],[21,16,PI],[8,-20,PI],[-4.54,-22.12,0],[-20,20.43,PI]]){
@@ -208,7 +213,7 @@ export function makeWorld(scene){
  add(56,-16.71,1.615,39,.252,.27)
  // The river and two crossings.
  for(let k=0;k<2;k++)add(6,13,1.625+.753*k,0)
- add(7,16.05,10.133,90);block(18.163,6.501,4.095,2.88)
+ add(7,16.05,10.133,90)
  add(35,12.981,9.88,22,0,0,-.251)
  add(2,5.942,8.987,0,4.258,4.17);add(5,6.842,11.433,33,1.478,2.076,-.363)
  for(let i of [-1,1])add(29,6.17+1.32*i,12.281,90,1.451,.434)
@@ -226,17 +231,17 @@ export function makeWorld(scene){
  add(85,-18.743,-12.23,0,.752,.711);fire(-18.743,1.125,-12.23,1.09)
  add(24,-14.61,-18.719,43,.74,.77);add(24,-7.321,-16.613,-33,.912,.92)
  add(58,-9.019,-18.373,-38,.443,1.453)
- add(60,-1.511,-17.52,-8,1.91,5.42);add(57,1.663,-14.432,33,.645,.609)
- add(59,4.651,-16.915,-17,.561,.56);add(61,6.081,-16.598,-12,.84,.76)
+ add(60,-1.511,-18.28,-8,1.91,5.42);add(57,1.663,-14.432,33,.645,.609)
+ add(59,4.12,-17.362,-17,.561,.56);add(61,5.396,-17.453,-12,.84,.76)
  for(let i=-5;i<=5;i++){
    for(let s of [-1,1])add(16,i*6.124,s*25.424+rng(-1.4,.421),s>0?180:0,0,0,-.19,rng(.97,1.37))
    if(i>=-4&&i<=4)for(let s of [-1,1])add(16,s*30.264,i*6.041,s>0?-90:90)
  }
- for(let i=-2;i<3;i++){
-    if(i!==0)add(16,13+i*4.698,-16.91,0,4.341,2.165)
+ for(let i=1;i<3;i++){
+    add(16,13+i*4.698,-18.39,0,4.341,2.165)
  }
  const falls=add(43,13,-14.89,0)
- add(16,13,-16.77,0,5,2,0,1.17);add(42,13,-14.342,180,0,0,-.319)
+ add(16,13,-16.77,0,5,2,0,1.17);add(16,9.4,-17.91,12,3.92,2.6);add(16,18.116,-16.979,-7,3.216,1.362);add(42,13,-14.342,180,0,0,-.319)
  const mist=[]
  for(let i=0;i<39;i++){
    const b=halo(rng(10.98,15.064),.16,rng(-14.977,-13.931),0xaee1e6,rng(.63,1.59))
@@ -262,7 +267,7 @@ export function makeWorld(scene){
  add(banks.mesh('Riverbank'),0,0);add(flower.mesh('Reeds'),0,0)
  for(let i=0;i<227;i++){
    const x=rng(-28,28),z=rng(-21,22)
-   if(track(x,z)<2.29||abs(x-13)<3.5||abs(x)<9&&z>-6&&z<7||!pass(x,z))continue
+   if(z< -13&&x> -4&&x<8||x>-13&&x< -8&&z> -4&&z<6||track(x,z)<2.29||abs(x-13)<3.5||abs(x)<9&&z>-6&&z<7||!pass(x,z))continue
    let id=i%21===0?18:i%6===0?19:i%5===0?20:115
    if(x>22&&z>4&&z<14)continue
    add(id,x,z,rng(0,360),id===18?.78:0,0,0,rng(.711,1.147))
@@ -281,6 +286,20 @@ export function makeWorld(scene){
    }
  }
  const low=add(verge.mesh('Meadow'),0,0);low.castShadow=false
+ const rim=new Model(137)
+ for(let a=0;a<64;a++){
+   const u=a*PI/32,s=rim.r(32,41),v=rim.r(9,22)
+   rock(rim,cos(u)*s,-3,sin(u)*s,5.4,v,5.27,a%4===0?0x66755d:0x526259,u)
+ }
+ const far=add(rim.mesh('Mountain ridge'),0,0)
+ far.castShadow=false
+ // Draw the distant ridge behind the village along every sightline, even
+ // looking down a steep slope from the outer bank.
+ const horizon=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ horizon.onBeforeCompile=s=>{
+   s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z = gl_Position.w * .985 + gl_Position.z * .012;')
+ }
+ far.material=horizon
  const fishes=[]
  for(let j=0;j<13;j++){
    const m=new Model(j);m.oval(j%2?0xc06429:0xfca74e,0,0,0,.061,.066,.167,0,7,5)

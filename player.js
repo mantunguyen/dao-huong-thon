@@ -26,15 +26,21 @@ export async function player(){
  tip.rod(0x972019,[0,0,.892],[0,.037,.789],.023,8,.049)
  const gear=[
    ['Dao',sword.mesh('Dao'),74],['Spear',tip.mesh('Tip'),75],
-   ['Headpiece',create(66),6,[0,.178,-.021]],['Ribbons',create(67),6,[0,-.328,-.097]],
-   ['Cape',create(68),4,[0,-.895,-.142]],['Wings',create(69),4,[.048,-.41,-.15]],
-   ['Wings',create(69),4,[-.048,-.41,-.15]],['Mask',create(70),6,[0,-.121,.089]],['Wrap',create(77),11,[0,-.049,.012]]
+   ['Headpiece',create(66),6,[0,.165,-.048]],['Ribbons',create(67),6,[0,-.31,-.127]],
+   ['Cape',create(68),4,[0,-.86,-.26]],['Wings',create(69),4,[.048,-.41,-.15]],
+   ['Wings',create(69),4,[-.048,-.41,-.15]],['Mask',create(70),6,[0,-.006,.074]],['Wrap',create(77),10,[.053,-.173,.014]],
+   ['Glow',create(81),74,[0,0,.129]]
  ]
  gear.forEach(([key,mesh,bone,pos],i)=>{
     root.add(mesh);mesh.matrixAutoUpdate=false;mesh.visible=false
     if(!pos)return
-    const s=key==='Headpiece'?.77:key==='Mask'?.39:key==='Wrap'?.27:1
+    const s=({Headpiece:.486,Mask:.258,Wrap:.254,Glow:.535})[key]??1
     const m=new T.Matrix4().makeScale(i===6?-s:s,s,s)
+    if(key==='Wrap')m.makeRotationZ(.816).scale(V(s,s,s))
+    if(key==='Glow'){
+       mesh.material=new T.MeshBasicMaterial({color:0x8ae4ff,blending:T.AdditiveBlending,transparent:true,opacity:.55,depthWrite:false})
+       m.makeRotationX(PI/2).scale(V(s,s,s))
+    }
     m.setPosition(...pos);gear[i][4]=m
  })
  const item={root,weapon:'Jian',mounted:false,options:Object.keys(options),equipped:new Set(),switch:change,tick}
@@ -56,10 +62,11 @@ export async function player(){
    elapsed+=dt;stage.pose((elapsed*clip.rate/clip.n)%1,false,false)
    for(const [key,mesh,i,pos,off] of gear){
      mesh.visible=pos?item.equipped.has(key):!item.mounted&&item.weapon===key
+     if(key==='Glow')mesh.visible&&=item.mounted||['Jian','Dao'].includes(item.weapon)
      if(!mesh.visible)continue
      const bone=stage.bones[i]
      mesh.matrix.copy(bone.matrixWorld)
-     if(pos){mesh.matrix.setPosition(V().setFromMatrixPosition(bone.matrixWorld));mesh.matrix.identity().setPosition(V().setFromMatrixPosition(bone.matrixWorld)).multiply(off)}
+     if(pos)mesh.matrix.multiply(off)
      mesh.matrixWorldNeedsUpdate=true
    }
  }

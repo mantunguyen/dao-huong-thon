@@ -162,16 +162,22 @@ function latticeAt(m,x,y,z,w,h){m.at(x,y,z,0,()=>lattice(m,w,y-y,h,dark,5))}
 export function fence(m){
  m.kind=1
  for(let j of [-1,0,1]){
-    const u=j*1.54
-    for(let k of [.362,.803])for(let s of [-1,1])m.beam(0xbaa178,[u+s*.11,k+.12,.119],[u-s*.11,k-.11,.119],.023)
+    const u=j*1.67
+    for(let k of [.238,.699])for(let s of [-1,1])m.beam(0xbaa178,[u+s*.11,k+.12,.119],[u-s*.11,k-.11,.119],.023)
     if(j===0)m.box(wood,0,.483,0,.126,.96,.143,0,-.085)
  }
  for(let a of [-1,1]){
-   m.box(wood,1.54*a,.55,0,.146,1.1,.164,0,.061*a)
-   m.box(light,1.5*a,1.108,0,.148,.036,.164)
-   for(let j of [.42,.49,.89,.96])m.box(dark,a*1.54,j,0,.21,.049,.276)
-   m.box(wood,0, .584+a*.222,.04,3.84,.079,.081)
-   m.box(0xa38155,0,.643+a*.222,.04,3.84,.012,.093)
+   m.box(wood,1.68*a,.461,0,.128,.922,.149,0,.059*a)
+   m.box(light,1.655*a,.934,0,.12,.029,.147)
+   for(let j of [.217,.31,.685,.767])m.box(dark,a*1.676,j,0,.184,.049,.232)
+   const t=.455+a*.225
+   for(let side of [-1,1]){
+     const mid=[0,t+.008,.042],end=[1.931*side,t+.052*side,.021]
+     const knot=[.96*side,t+.021*side-.043,.027]
+     m.beam(wood,mid,knot,.076,.071);m.beam(wood,knot,end,.076,.071)
+     for(let k of [mid,knot,end])k[1]+=.038
+     m.beam(0xa38155,mid,knot,.011,.073);m.beam(0xa38155,knot,end,.011,.073)
+   }
  }
 }
 export function deck(m,dock=false){

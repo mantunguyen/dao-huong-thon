@@ -32,7 +32,7 @@ function tuft(m,x,y,z,w,h,d,c,n=124,snow=false){
  m.oval(col(c,.42),x,y-h*.12,z,w*.74,h*.72,d*.72,0,8,5)
  for(let i=0;i<n;i++){
    const a=r(0,TAU),b=r(-1,1),dist=r(.68,1.12),k=Math.sqrt(1-b*b)*dist
-   const u=x+w*k*cos(a),v=y+h*b,t=z+d*k*sin(a),s=r(.044,.132)*min(1.4,.5+w)
+   const u=x+w*k*cos(a),v=y+h*b,t=z+d*k*sin(a),s=r(.047,.133)*min(1.4,.5+w)
    const color=col(snow&&b>-.23?0xbac8d2:c,r(.61,1.66)*(.947+b*.57))
    leaf(m,u,v,t,s,r(-s,s*.62),s*r(.35,.75),a+r(-1,1),color)
    if(i%4===0)leaf(m,u,v,t,s*.9,s*.37,s*.44,a+.9,col(color,.84))
@@ -61,24 +61,24 @@ function tree(m,snow=false,distant=false){
     m.tube(bark,[knot,[xx*.7,yy-.42,zz*.71],[xx,yy,zz]],[.074,.046,.014],5)
     if(!snow&&i===1&&j%3===0)for(let k=0;k<4;k++)m.rod(0x58442d,[xx+.044*k,yy,zz],[xx+.044*k,yy-r(.79,2.46),zz],.013,4,.005)
     const c=[0x295933,0x407842,0x266549,0x427636,0x315e39][(j+5+i)%5]
-    tuft(m,xx,yy*1.045,zz,r(.84,1.26),r(.412,.699),r(.79,1.24),col(snow?0xd6dfed:c,.84+j*.044),distant?37:197,snow)
+    tuft(m,xx,yy*1.045,zz,r(.84,1.26),r(.412,.699),r(.79,1.24),col(snow?0xd6dfed:c,.84+j*.044),distant?37:snow?167:197,snow)
   }
  }
 }
 function bamboo(m){
  const r=m.r
  for(let j=0;j<5;j++){
-  const x=r(-.64,-.22),z=r(-.42,.45),h=r(4.1,5.98),dx=r(.026,.45)
+  const x=r(-.64,-.22),z=r(-.42,.45),h=r(4.1,5.98),dx=.21+j*.024+r(-.069,.069)
   for(let i=0;i<11;i++){
    const y=h*i/11,b=h*(i+1)/11,p=[x+y*dx,y,z],e=[x+b*dx,b,z]
    m.rod(col(0x658037,r(.73,1.1)),p,e,.041-i*.002,7)
    m.rod(0x9ab454,e,[e[0],e[1]+.024,e[2]],.05-i*.002,7)
-   if(i<4)continue
-   let a=i*2.399+j,w=r(.51,1.26),u=w*cos(a),v=w*sin(a)
+   if(i<6)continue
+   let a=i*2.399+j,w=r(.669,1.53),u=w*cos(a),v=w*sin(a)
    m.tube(0x577134,[p,[p[0]+u*.58,y+.43,z+v*.63],[p[0]+u,y+.36,z+v]],[.025,.015,.003],5)
-   for(let k=0;k<19;k++){
+   for(let k=0;k<26;k++){
      let t=r(.33,1.13)
-     leaf(m,p[0]+t*u,y+.37+r(-.156,.17),z+t*v,r(.12,.28),r(-.38,.09),.034,a+r(-1.4,1.4),col(0x689338,r(.43,1.28)))
+     leaf(m,p[0]+t*u,y+.37+r(-.156,.17),z+t*v,r(.131,.296),r(-.42,.09),.028,a+r(-1.4,1.4),col(0x689338,r(.43,1.28)))
    }
   }
  }
@@ -134,22 +134,25 @@ export function nature(m,id){
  if(id===9)cave(m)
  if(id===16)cliff(m,0,0,0,5,.955)
  if(id===17){
-  rock(m,0,0,0,.91,3.41,.89,0x837864,.36)
-  rock(m,-.44,0,.33,.67,2.35,.792,0x716951)
+  rock(m,0,0,0,.967,3.19,.89,0x837864,.36)
+  rock(m,-.473,0,.33,.694,2.24,.792,0x716951)
   for(let j=0;j<13;j++)rock(m,r(-.97,.97),0,r(.44,1.13),r(.076,.397),r(.15,.68),.319)
   for(let j=0;j<14;j++)grass(m,r(-1.06,1.06),r(-.6,1.21),.33,r(.21,.53),0x68682a)
  }
  if([18,24,118,124].includes(id))tree(m,id===24||id===124,id>100)
  if(id===19)bamboo(m)
  if(id===20)for(let i=0;i<11;i++){
-   const x=r(-.72,.68),z=r(-.43,.54),h=r(.51,1.61)
+   const x=r(-.668,.639),z=r(-.43,.54),h=r(.51,1.77)
    m.rod(0x5c4728,[0,0,0],[x,h,z],.029,6)
    tuft(m,x,h,z,.397,.423,.349,col(0x537e14,r(.61,1.18)),62)
  }
  if(id===21){
-  grass(m,0,0,.85,1.44,0x466722,0,10)
+  for(let j=0;j<17;j++){
+   const a=r(0,TAU),w=r(.28,.816),h=r(.626,1.496)
+   m.tube(col(0x486928,r(.58,1.11)),[[0,0,0],[w*.34*cos(a),h*.731,w*.39*sin(a)],[w*.77*cos(a),h,w*.731*sin(a)],[w*cos(a),h*.922,w*sin(a)]],[.021,.027,.015,.001],4)
+  }
   for(let s of [-1,1]){
-   m.tube(0x827741,[[0,0,0],[.15*s,.93,.08],[.38*s,1.96,0]],.012,5)
+   m.tube(0x827741,[[0,0,0],[.151*s,.97,.08],[.38*s,1.96,0]],.012,5)
    m.rod(0xd7d29d,[.38*s,1.96,0],[.44*s,2.32,0],.04,6,.012)
   }
  }
@@ -158,7 +161,7 @@ export function nature(m,id){
     grass(m,x,z,.29,h,col(0x9c963f,r(.78,1.34)),0,5)
     m.tube(0xb29546,[[x,0,z],[x+.041,h,z],[x+.112,h+.1,z],[x+.195,h+.013,z]],[.012,.014,.035,.017],4)
  }
- if(id===23)vine(m,0,2.71,0,1.33)
+ if(id===23){vine(m,0,2.71,0,1.33);for(let i=0;i<m.pos.length;i+=3){m.pos[i]*=.814;m.pos[i+1]*=1.092}}
  if(id===13)m.box(0x777052,0,-.02,0,1.067,.029,2.08)
  if(id===13)for(let i=0;i<80;i++)grass(m,r(-.5,.5),r(-.99,.99),.082,.093,col(0x687728,r(.7,1.28)),0,3)
  if(id===115)for(let i=0;i<50;i++)grass(m,r(-.78,.78),r(-.72,.72),.159,r(.13,.37),col(0x687632,r(.72,1.21)),0,6)

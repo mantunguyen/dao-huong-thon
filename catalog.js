@@ -2,12 +2,13 @@ import {T,Model,PI,TAU,V,wood,iron,stone,teal,brass,col} from './shape.js'
 import {building} from './houses.js'
 import {nature} from './nature.js'
 import {prop} from './props.js'
+import {courser} from './courser.js'
 import {actor} from './actors.js'
 import {readPack} from './stage.js'
 export const data=[
 [1,'Workshop',0],[2,'Pavilion',-14],[3,'Courtyard gate',-45],[4,'Fence',-45],[5,'Stone steps',-20],[6,'Plank bridge',-36],[7,'Dock',42],[8,'Watchtower',43],[9,'Cave mouth',0],[10,'Interior tile',45],[11,'Cave wall',40],[12,'Rampart',42],[13,'Grass blend',0],[14,'Paving',45],[16,'Cliff',36],[17,'Boulder',-10],[18,'Banyan',0],[19,'Bamboo',0],[20,'Shrub',0],[21,'Tall grass',0],[22,'Rice',-37],[23,'Vines',0],[24,'Winter banyan',0],
 [28,'Guardian lion',-39],[29,'Bench',59],[30,'Barrel',-27],[31,'Rice sacks',-30],[32,'Noticeboard',-39],[33,'Street lamp',45],[34,'Handcart',-21],[35,'Fishing boat',-47],[36,'Bun stall',42],[37,'Stone mill',-33],[38,'Clothes rack',12],[39,'Wedding knot',0],[40,'Shallow water',0],[42,'Rapids',0],[43,'Waterfall',0],[47,'Guild flag',27],[49,'Lava',0],[51,'Rain',0],
-[53,'Male wanderer',0],[54,'Merchant',0],[55,'Blacksmith',-62],[56,'Rooster',0],[57,'Bandit',0],[58,'Tiger',0],[59,'Officer',0],[60,'Fire qilin',0],[61,'Clockwork guardian',0],[63,'Loose horse',-56],[66,'Hair ornament',0],[67,'Hair ribbons',0],[68,'Mantle',0],[69,'Wing',0],[70,'Mask',0],[73,'Dao saber',0],[74,'Staff',0],[75,'Spear',0],[77,'Hand wrap',0],[81,'Blade glow',0],[82,'Chest',-36],[85,'Trap',0],[86,'Portal',0],[87,'Firewood',-12]]
+[53,'Male wanderer',0],[54,'Merchant',0],[55,'Blacksmith',-78],[56,'Rooster',0],[57,'Bandit',0],[58,'Tiger',0],[59,'Officer',0],[60,'Fire qilin',0],[61,'Clockwork guardian',0],[63,'Loose horse',-53],[66,'Hair ornament',0],[67,'Hair ribbons',0],[68,'Mantle',0],[69,'Wing',0],[70,'Mask',0],[73,'Dao saber',0],[74,'Staff',0],[75,'Spear',0],[77,'Hand wrap',0],[81,'Blade glow',0],[82,'Chest',-36],[85,'Trap',0],[86,'Portal',0],[87,'Firewood',-12]]
 export const records=new Map(data.map(([id,name,yaw])=>[id,{id,name,yaw}]))
 export function light(scene){
  const hemi=new T.HemisphereLight(0xfff6e5,0xd2e1ee,1.67)
@@ -45,7 +46,7 @@ const cache=new Map()
 export function create(id){
  if(cache.has(id))return cache.get(id).clone()
  const m=new Model(1457+id)
- building(m,id);nature(m,id);prop(m,id);actor(m,id);fx(m,id)
+ building(m,id);nature(m,id);prop(m,id);actor(m,id);fx(m,id);if(id===63)courser(m)
  const name=records.get(id)?.name||'Landscape'
  const mesh=m.mesh(name)
  if(!mesh.geometry.attributes.position.count)throw Error('Missing model '+id)
@@ -78,24 +79,7 @@ export function create(id){
  cache.set(id,mesh);return mesh.clone()
 }
 
-// Share the tested Horse 35 motion buffers. A second Stage has its own skeleton and
-// no renderer. The horse stays in the same coordinate system as the moving rider.
-import {Stage} from './stage.js'
-import {rig} from './rig.js'
-export async function stable(){
- const stage=Object.assign(Object.create(Stage.prototype),{rig,layers:[],scene:new T.Group()})
- const apply=await stage.prepare(['chestnut'],42);apply();stage.pose(0,false,false)
- const root=new T.Group()
- for(const {obj} of stage.layers){
-    const geo=obj.geometry.clone(),v=V(),p=geo.attributes.position
-    for(let i=0;i<p.count;i++){
-      v.fromBufferAttribute(p,i);obj.applyBoneTransform(i,v);p.setXYZ(i,v.x,v.y,v.z)
-    }
-    geo.deleteAttribute('skinIndex');geo.deleteAttribute('skinWeight');geo.computeVertexNormals()
-    const part=new T.Mesh(geo,obj.material.clone());part.castShadow=part.receiveShadow=true;root.add(part)
- }
- return root
-}
+export async function stable(){return create(63)}
 
 // Scene-level animated water and particles complement these isolated samples.
 export function fx(m,id){

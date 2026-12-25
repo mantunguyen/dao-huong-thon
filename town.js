@@ -83,6 +83,13 @@ function nearest(x,z){
  }
  return -1
 }
+// Keep the segment between adjacent grid nodes and the continuous character
+// position on walkable ground. Remove jagged turns on an open street.
+function clear(a,b,x,z){
+ const n=Math.ceil(hypot(x-a,z-b)*16)
+ for(let i=1;i<=n;i++)if(!world.pass(mix(a,x,i/n),mix(b,z,i/n)))return false
+ return true
+}
 function path(x,z){
  const goal=walkable(x,z);if(!goal)return []
  const start=nearest(hero.root.position.x,hero.root.position.z),end=nearest(...goal)
@@ -94,12 +101,22 @@ function path(x,z){
    const dx=abs(d)===gridX+1?Math.sign(d):-Math.sign(d)
    if(!grid[k-dx]||!grid[q[i]+dx])continue
   }
+  if(!clear(...pos(q[i]),...pos(k)))continue
   prev[k]=q[i];q.push(k)
  }
  if(prev[end]<0)return []
  const way=[goal]
  for(let i=end;i!==start;i=prev[i])way.push(pos(i))
- return way.reverse()
+ way.push(pos(start));way.reverse()
+ const path=[]
+ let a=hero.root.position.x,b=hero.root.position.z
+ for(let i=0;i<way.length;){
+   let j=way.length-1
+   while(j>=i&&!clear(a,b,...way[j]))j--
+   if(j<i)break
+   path.push(way[j]);[a,b]=way[j];i=j+1
+ }
+ return path
 }
 function go(x,z){
  if(!Number.isFinite(x+z))return
@@ -112,7 +129,7 @@ function closeMenus(){for(let key of ['stops','loadout'])$(key).hidden=true;$('l
 function jump(i){
  closeMenus();stop=(i+points.length)%points.length;const [name,,x,z,yaw,p,s]=points[stop]
  const [u,v]=walkable(x,z)
- route=[];rune.visible=false;hero.root.position.set(u,ground(u,v),v);facing=0;hero.root.rotation.y=0
+ route=[];rune.visible=false;hero.root.position.set(u,ground(u,v),v);facing=yaw*rad+.64;hero.root.rotation.y=facing
  focus.copy(hero.root.position);focus.y+=1.19
  az=goalAz=yaw*rad;pitch=goalPitch=p;zoom=goalZoom=baseZoom()*s
  $('area').textContent=name
@@ -133,7 +150,10 @@ function advance(dt){
     const [x,z]=route[0],u=x-p.x,v=z-p.z,d=hypot(u,v),step=min(speed,d)
     if(d<1e-5){route.shift();continue}
     const a=p.x+u*step/d,b=p.z+v*step/d
-    if(!world.pass(a,b)){route=[];break}
+    if(!world.pass(a,b)){
+       if(abs(a-p.x)>.0001&&world.pass(a,p.z))p.x=a;else if(abs(b-p.z)>.0001&&world.pass(p.x,b))p.z=b;else {route=[];break}
+       speed-=step;continue
+    }
     p.x=a;p.z=b;speed-=step;if(step>=d)route.shift()
  }
  const moving=hypot(p.x-prev.x,p.z-prev.z)>.0001
@@ -240,9 +260,9 @@ function wear(){
  $('weapons').replaceChildren()
  for(const key of hero.options)active(make('weapons',key,()=>equip(key,false)),key===hero.weapon)
  $('accessories').replaceChildren()
- for(const key of ['Headpiece','Ribbons','Cape','Wings','Mask','Wrap']){
+ for(const key of ['Headpiece','Ribbons','Cape','Wings','Mask','Wrap','Glow']){
    active(make('accessories',key,()=>{
-    if(!hero.equipped.delete(key))hero.equipped.add(key)
+    if(!hero.equipped.delete(key)){hero.equipped.add(key);if(key==='Glow'&&!hero.mounted&&!['Jian','Dao'].includes(hero.weapon))toast('Glow applies to the Jian and Dao')}
     wear()
    }),hero.equipped.has(key))
  }
@@ -294,7 +314,7 @@ function controls(){
  addEventListener('keydown',e=>{
    if(!ready||e.ctrlKey||e.metaKey||e.altKey||$('instructions').open)return
    let key=e.key.toLowerCase()
-   if(key==='escape'){closeMenus();if(show)gallery();$('hud').hidden=false;return}
+   if(key==='escape'){route=[];rune.visible=false;closeMenus();if(show)gallery();$('hud').hidden=false;return}
    if(key==='u'&&!e.repeat){$('hud').hidden=!$('hud').hidden;return}
    if(key==='h'&&!e.repeat){$('help').click();return}
    if(show){if(key==='arrowright')step(1);if(key==='arrowleft')step(-1);return}
@@ -368,6 +388,12 @@ function occlusion(dir){
  for(const o of world.lots){
     const box=o.userData.bounds
     o.visible=!sight.intersectsBox(box)
+    if(p.z< -14&&p.x>-.5&&p.x<6.5&&cos(az)>.53&&(o.name==='Watchtower'||o.name==='Courtyard gate')){
+      const other=new T.Ray()
+      for(const actor of world.actors){
+         if(actor.position.z< -13&&actor.position.x>0&&other.set(actor.position.clone().add(V(0,1,0)),dir).intersectsBox(box))o.visible=false
+      }
+    }
  }
 }
 let last=0
@@ -412,7 +438,8 @@ async function run(){
  for(const o of world.lots){
     const box=new T.Box3().setFromObject(o)
     const s=box.getSize(V())
-    box.expandByVector(V(-s.x*.11,-s.y*.07,-s.z*.12))
+    if(s.y>8.4||o.name==='Courtyard gate')box.expandByScalar(.34)
+    else box.expandByVector(V(-s.x*.07,-s.y*.035,-s.z*.07))
     o.userData.bounds=box
  }
  for(const o of world.all.children)if(o.userData.label)o.userData.h=new T.Box3().setFromObject(o).max.y
@@ -423,7 +450,8 @@ async function run(){
  ready=true;render(performance.now());$('start').hidden=true
  setTimeout(()=>$('hint').hidden=true,8500)
  if(new URLSearchParams(location.search).has('test')){
-  window.townCheck=()=>({stop,frame,show,group,selected,line,zoom,az,gl,labels,busy,weapon:hero.weapon,gear:[...hero.equipped],mounted:hero.mounted,pos:hero.root.position.toArray(),camera:camera.position.toArray(),route:route.length,models:groups.flatMap(g=>g[1]),paths:places.map(({x,z})=>path(x,z).length),world:world.marks.length,draw:renderer.info.render,hidden:world.lots.filter(o=>!o.visible).map(o=>o.name)})
+  const testPaths=places.map(({x,z})=>path(x,z).length)
+  window.townCheck=()=>({stop,frame,show,group,selected,line,zoom,az,gl,labels,busy,weapon:hero.weapon,gear:[...hero.equipped],mounted:hero.mounted,pos:hero.root.position.toArray(),camera:camera.position.toArray(),route:route.length,models:groups.flatMap(g=>g[1]),paths:testPaths,world:world.marks.length,draw:renderer.info.render,hidden:world.lots.filter(o=>!o.visible).map(o=>o.name)})
  }
 }
 run().catch(e=>{
