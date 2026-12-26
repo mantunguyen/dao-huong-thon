@@ -27,6 +27,12 @@ i svg{height:21px;width:21px}
 #list var{font:13px Consolas,monospace;color:var(--gold)}
 #list span{font:12px "Segoe UI",sans-serif;margin-left:auto;color:var(--dim)}
 #actions{top:22px;right:22px;display:flex;gap:8px}
+.combat{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--ink);box-shadow:0 4px 21px #030f1645}
+.combat a,.watch a{color:var(--gold);font-weight:550;text-underline-offset:3px}
+.combat a{padding:11px 14px;text-decoration:none}
+.combat a+a{border-left:1px solid var(--line)}
+.combat a:hover,.watch a:hover{color:white}
+@media(max-width:960px){.combat{display:none}}
 #actions b,#items b{font:13px Consolas;color:var(--green)}
 #actions #help{font:20px/1 Georgia;width:44px}
 #compass{right:22px;top:83px;padding:6px;width:177px;border-radius:9px;color:var(--gold)}

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../crest.svg"><title>Vạn Kiếm Quy Tông · Original 2.5D, Unity and Godot</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--paper:#f2edde;--jade:#a8dcd5;--gold:#ebc68f;--quiet:#a1b6b6;--rule:#2b4247;--deep:#081317}
+body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 50% 0%,#173037 0%,#0a151a 46%,#060f13 90%);min-height:100vh;font:15px/1.5 "Segoe UI",sans-serif}
+main{margin:0 auto;width:min(calc(100% - 48px),max(960px,calc((100svh - 229px)*1.993)),2160px);padding:19px 0 48px}
+header,.row,nav,.controls,.group,.bottom{display:flex;align-items:center;gap:10px}
+header{margin-bottom:15px;justify-content:space-between;flex-wrap:wrap}
+.mark{border:1px solid #bb9a69;width:44px;height:44px;padding:3px;box-shadow:0 0 18px #5aa4bb24}
+h1{font:normal 25px/1.2 Cambria,Georgia,serif;margin:0}small,.kicker{color:var(--gold);font-size:11px;letter-spacing:.16em;font-weight:600;text-transform:uppercase}
+a{color:var(--jade);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#689a94}a:hover{color:white}
+button,select{background:transparent;cursor:pointer;color:#bccdcd;padding:8px 13px;border:1px solid transparent;border-radius:4px;font:600 14px/1.3 "Segoe UI",sans-serif;white-space:nowrap}
+button:hover,select:hover{background:#20343b;color:white}button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+button[aria-pressed=true]{background:#274045;color:#e2faf5;border-color:#49676b}
+nav{gap:2px;background:#0c1b20;border:1px solid var(--rule);border-radius:6px;padding:3px}
+.player{background:var(--deep);border:1px solid #425559;box-shadow:0 16px 50px #02070966;overflow:hidden;border-radius:6px}
+video{display:block;width:100%;aspect-ratio:2304/1156;cursor:pointer;object-fit:contain;background:#081317}
+.controls{padding:9px 12px;border-top:1px solid var(--rule);gap:8px;flex-wrap:wrap}
+.group{gap:3px}.controls button{border-color:var(--rule);padding:8px 12px;color:var(--paper)}
+#play{min-width:78px;background:#dcb986;color:#121916;border-color:#efd0a3}
+#play:hover{background:#f4d5a5}
+#progress{accent-color:#d6b780;min-width:110px;flex:1;cursor:pointer}
+#counter{font:13px Consolas,monospace;color:var(--quiet);min-width:76px;text-align:center}
+#sound{min-width:100px}
+.bottom{padding:13px 0;flex-wrap:wrap;justify-content:space-between}
+.bottom button{font-size:13px;font-weight:500;color:var(--jade);border-bottom-color:var(--rule);border-radius:0;padding:7px 10px}
+.bottom span{font-size:13px;color:var(--quiet)}
+.jumps{flex-wrap:wrap}.jumps span{margin-right:6px}
+details{border-top:1px solid var(--rule);margin-top:12px;color:#b8c7c8}summary{cursor:pointer;font-weight:600;color:var(--gold);padding:15px 0}
+.band{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.band p{margin:0 0 15px;max-width:75ch}
+h2{font:normal 23px Cambria,serif;color:var(--paper);margin:6px 0 12px}
+.refs{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}
+.refs a{display:block;font-size:14px}.refs img{display:block;height:135px;max-width:100%;object-fit:contain;background:#101b22;margin-bottom:8px;border:1px solid var(--rule)}
+footer{font-size:13px;color:var(--quiet);border-top:1px solid var(--rule);padding-top:18px;margin-top:12px}
+@media(max-width:820px){main{width:calc(100% - 20px);padding:14px 0}header{gap:12px}.bottom{gap:12px}.band{grid-template-columns:1fr;gap:6px}nav{max-width:100%;overflow:auto}nav button{font-size:13px;padding:8px}.controls{padding:8px}#progress{order:-1;flex-basis:100%}#counter{display:none}.controls button{padding:8px}#sound{min-width:82px}.refs{gap:13px}.refs img{height:100px}.bottom button{padding:6px 8px}}
+main{width:min(calc(100% - 48px),max(1100px,calc((100svh - 244px)*2.99)),3456px)}
+main[data-count="2"]{width:min(calc(100% - 48px),max(950px,calc((100svh - 244px)*2.11)),2304px)}
+main[data-count="1"]{width:min(calc(100% - 48px),max(740px,calc((100svh - 244px)*1.057)),1152px)}
+video{aspect-ratio:3456/1156}
+main:is([data-review="mist"],[data-review="bloom"]){max-width:2640px}
+main:is([data-review="mist"],[data-review="bloom"]) video{aspect-ratio:2640/864}
+main[data-review="angles"]{max-width:min(2304px,max(960px,calc((100svh - 244px)*1.565)))}
+main[data-review="angles"] video{aspect-ratio:2304/1472}
+.mode button[data-review]{color:#ebc68f}
+canvas{display:block;width:100%;cursor:pointer;object-fit:contain}
+[hidden]{display:none!important}
+.mode{border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 12px;flex-wrap:wrap;background:#0c1d21}
+.mode .group{flex-wrap:wrap}
+.mode button{font-size:13px;padding:6px 11px}
+.mode span{font-size:13px;color:var(--quiet);margin:0 6px}
+.mode #timing{color:var(--gold)}
+.player:fullscreen{display:flex;flex-direction:column;justify-content:center}
+.player:fullscreen video,.player:fullscreen canvas{min-height:0;flex:1;object-fit:contain}
+.player:fullscreen .controls,.player:fullscreen .mode{flex-shrink:0}
+.bottom span{display:flex;flex-wrap:wrap;gap:13px}
+@media(max-width:820px){
+ main,main[data-count]{width:calc(100% - 20px)}
+ .mode{padding:7px}.mode button{padding:5px 7px;font-size:12px}.mode .group{gap:0}
+ .mode span{font-size:12px}.mode .group span{display:none}
+}
+
+.tour{display:flex;gap:24px;align-items:center;font-size:14px;font-weight:600;margin-bottom:16px;border-bottom:1px solid #2a4145}
+.tour a{padding:3px 0 10px;text-decoration:none;color:#aac2c2;border-bottom:2px solid transparent}
+.tour a[aria-current]{color:#efcb94;border-color:currentColor}
+.tour a:hover{color:#fff}
+.mark{border:none;box-shadow:none;padding:0}
+#quality{color:#b7e3de}
+.controls{flex-wrap:wrap}
+@media(max-width:820px){
+ header nav[aria-label="Loop section"]{display:grid;grid-template-columns:repeat(6,1fr);width:100%;max-width:100%;gap:2px}
+ header nav[aria-label="Loop section"] button{grid-column:span 2;font-size:12px;padding:7px 1px}
+ header nav[aria-label="Loop section"] button:nth-last-child(-n+2){grid-column:span 3}
+ #delays{width:100%;gap:4px}
+ #delays button{padding:7px 4px;flex:1;font-size:12px}
+ #delays .note{font-size:12px;margin-right:2px}
+}
+@media(max-width:355px){#delays .note{width:100%}}
+@media(max-width:680px){.tour{font-size:clamp(10px,3vw,13px);gap:8px;justify-content:space-between}.tour a{text-align:center}.controls{justify-content:center}.title{flex-wrap:nowrap}.title>*{min-width:0}.title img{flex:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="tour" role="navigation" aria-label="Village and combat"><a href="../../">Village</a><a href="../van-kiem/" aria-current="page">Vạn Kiếm Quy Tông</a><a href="../performance/">Battle performance</a></div>
+<header>
+<div class="row"><img class="mark" src="../../crest.svg" alt=""><div><small>Võ Đang &nbsp; / &nbsp; Khí Võ &nbsp; · &nbsp; Level 120 &nbsp; · &nbsp; Cyan + rose &nbsp; · &nbsp; Staggered sword flight</small><h1>Vạn Kiếm Quy Tông</h1></div></div>
+<nav aria-label="Loop section">
+<button data-part="0" aria-pressed="true">Full sequence</button>
+<button data-part="1">Wide shot</button>
+<button data-part="2">Close-up</button>
+<button data-part="3">Half speed</button>
+<button data-part="4" title="Loop the sword burst at half speed">Sword flight</button>
+</nav>
+</header>
+<section class="player" aria-label="Synchronized skill comparison">
+<div class="mode">
+<div class="group" role="group" aria-label="Choose views">
+<span>Compare</span>
+<button data-panels="012" aria-pressed="true">All three</button>
+<button data-review="mist" aria-pressed="false" title="Compare the sword bloom in the client, Unity and Godot at quarter speed">All three · ¼×</button>
+<button data-panels="01" aria-pressed="false">Original + Unity</button>
+<button data-panels="02" aria-pressed="false">Original + Godot</button>
+<button data-panels="12" aria-pressed="false">Unity + Godot</button>
+<button data-panels="0" aria-pressed="false">Original only</button>
+<button data-review="bloom" aria-pressed="false" title="Original, previous and current Unity sword flight at quarter speed">Before + after</button>
+<button data-review="angles" aria-pressed="false" title="Compare both cameras in Unity and Godot at quarter speed">Low angle</button>
+</div>
+<span id="timing">Client sprites · estimated timing</span>
+</div>
+<video id="clip" src="showcase.mp4" poster="review/three-way-impact.webp" playsinline muted autoplay preload="auto" aria-label="Original 2.5D at left, Unity in the middle and Godot at right"></video>
+<canvas id="selected" hidden width="2304" height="1090" aria-label="Selected views"></canvas>
+<div class="controls">
+<div class="group"><button id="play">Play</button>
+<button id="prev" aria-label="Previous pose" title="Previous pose (Left arrow)">❮</button>
+<button id="next" aria-label="Next pose" title="Next pose (Right arrow)">❯</button></div>
+<input id="progress" type="range" min="0" max="575" value="0" aria-label="Seek comparison">
+<output id="counter">0.0 / 12s</output>
+<button id="sound" aria-pressed="false">Sound off</button><button id="quality" title="Switch between compact and full resolution" aria-pressed="false">Full res</button><button id="full" title="Full screen" aria-label="Full screen">⛶</button>
+</div>
+</section>
+<div class="bottom">
+<div class="group jumps"><span>Inspect</span>
+<button data-frame="166">Draw</button><button data-frame="181">Sword wall</button><button data-frame="186">Release</button>
+<button data-frame="46">Impact · 46</button><button data-frame="48">Center · 48</button><button data-frame="49">Cloud · 49</button><button data-frame="52">Bloom · 52</button><button data-frame="60">Overlap · 60</button><button data-frame="64">Spread · 64</button><button data-frame="72">Swords · 72</button><button data-frame="85">Follow-up · 85</button><button data-frame="120">Recovery</button></div>
+<span><a href="Van-Kiem-Quy-Tong-3-way.mp4">Full-resolution MP4</a><a href="Sword-flight.mp4">All three at ¼ speed</a><a href="Sword-bloom.mp4">Before + after MP4</a><a href="Sword-bloom-angles.mp4">Low angle MP4</a></span>
+</div>
+<details>
+<summary>Original skill references and comparison notes</summary>
+<div class="band">
+<div>
+<h2>How to read the comparison</h2>
+<p>Choose <b>All three · ¼×</b> to follow the 100 translucent blades in each strike. At <b>Cloud · 49</b> wisps lift behind the tall blades. At <b>Bloom · 52</b> the near edge curls around the opening flower. Pause at <b>Spread · 64</b> to compare the distance between the horizontal tips in all three views.</p>
+<p>Choose <b>Before + after</b> to compare the original and both Unity versions. Watch how the longer swords reach the edge of the cyan mist while the shorter ones open at different heights. Switch to <b>Low angle</b> for a second view of the same moment in both engines. Both comparisons loop at quarter speed.</p>
+<p>Watch the outer blades spread first. The inner blades stay high as the rose light drifts apart. The paving is visible through the blade faces.</p>
+<p>Choose <b>Sword flight</b> to loop the impacts. At <b>Swords · 72</b>, look for a sword clearing the upper right edge, another crossing to the left, and two emerging toward the lower right. The last pair comes from overlapping hits.</p>
+<p>The original view uses the supplied 2.5D female sword sprites, spell frames and Đạo Hương Thôn paving. It is a reconstruction. The original client’s exact skill timing and character action mapping are unconfirmed.</p>
+<p>Watch the free hand extend as the four blue swords orbit the caster. The first blade falls just after the release. Two bursts overlap on the ground, then a follow-up strikes the same area.</p>
+<p>Each engine renders the same Red Moon Crane pose samples, sword geometry, camera and effect cues. The video has one shared mix of the original cast and strike sounds. The slow replay keeps each sound at its original pitch.</p>
+</div><div>
+<h2>What we can judge</h2>
+<p>Pause at <b>Center · 48</b> to compare the cyan blades at the base of the flash. The same code sets each blade path in both versions. Each engine blends its own lights. Reducing the Unity impact light here brings the blades back into view.</p><p>This test isolates image quality and the legibility of the skill. See <a href="../performance/">the network battle</a> for frame rates and GPU usage with 50 fighters in view.</p>
+<p>The staging uses the sword magic animation as an estimate. The supplied skill data identifies the effect files and sounds. It leaves the exact pose mapping and spacing between hits unconfirmed.</p>
+</div>
+</div>
+<div class="refs">
+<a href="review/centre-048.webp"><img loading="lazy" src="review/centre-048.webp" alt="Frame 48 in all three views">Center · 48</a>
+<a href="review/centre-study/centre.webp"><img loading="lazy" src="review/centre-study/centre.webp" alt="Close views of both engines before, with the old impact layer disabled and after">Impact light comparison</a>
+<a href="review/cyan-rose-064.webp"><img loading="lazy" src="review/cyan-rose-064.webp" alt="All three sword fans during the second strike">Spread · 64</a>
+<a href="review/mist-three-way.webp"><img loading="lazy" src="review/mist-three-way.webp" alt="Original, Unity and Godot at the first bloom">Bloom · 52</a>
+<a href="review/bloom-overlays.webp"><img loading="lazy" src="review/bloom-overlays.webp" alt="Five moments with registered original, Unity and Godot views">Game-scale overlays</a>
+<a href="review/bloom-angles.webp"><img loading="lazy" src="review/bloom-angles.webp" alt="Gameplay and low cameras at frame 64">Two camera angles</a>
+<a href="review/bloom-unity.webp"><img loading="lazy" src="review/bloom-unity.webp" alt="Original, previous Unity and staggered sword flight">Unity spread</a>
+<a href="review/bloom-godot.webp"><img loading="lazy" src="review/bloom-godot.webp" alt="Original, previous Godot and staggered sword flight">Godot spread</a>
+<a href="review/material-unity.webp"><img loading="lazy" src="review/material-unity.webp" alt="Original, previous and translucent spells in Unity">Unity materials</a>
+<a href="review/material-godot.webp"><img loading="lazy" src="review/material-godot.webp" alt="Original, previous and translucent spells in Godot">Godot materials</a>
+<a href="review/sword-flight.webp"><img loading="lazy" src="review/sword-flight.webp" alt="Swords leaving the ring in all three versions">Frame 72</a>
+<a href="review/flight-stages.webp"><img loading="lazy" src="review/flight-stages.webp" alt="Three sword flight stages in all versions">Flight stages</a>
+<a href="review/effect-comparison.webp"><img loading="lazy" src="review/effect-comparison.webp" alt="All three effect designs at matched scale">Original vs. both</a>
+<a href="review/three-way.webp"><img loading="lazy" src="review/three-way.webp" alt="Matched close and wide views">Full stills</a>
+</div>
+</details>
+<footer>Space pauses playback. Left and right step through poses. &nbsp; <a href="../performance/">Compare battle performance</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), v=el('clip'), slider=el('progress')
+const ranges=[[0,576],[0,144],[144,288],[288,576],[376,520]]
+const selected=el('selected'),ctx=selected.getContext('2d',{alpha:false})
+const clips={
+ main:[v.getAttribute('src'),v.getAttribute('poster'),v.getAttribute('aria-label'),el('timing').textContent],
+ mist:['Sword-flight.mp4','review/sword-flight.webp','Original 2.5D, Unity and Godot at quarter speed','Client sprites · ¼ speed · estimated timing'],
+ bloom:['Sword-bloom.mp4','review/bloom-unity.webp','Original, previous and current Unity sword flight','Impact · ¼ speed · estimated timing'],
+ angles:['Sword-bloom-angles.mp4','review/bloom-angles.webp','Unity and Godot, gameplay above and low angle below','29.25° and 9° · ¼ speed']
+}
+let panels='012',review=''
+function switchFilm(mode){
+ const paused=v.paused
+ const t=stepping>=0?stepping:current()
+ const pose=review?44+Math.floor(t/4):t>=288?Math.floor((t-288)/2):t%144
+ review=mode
+ el("quality").hidden=!!mode
+ document.querySelector('main').dataset.review=mode
+ const [file,still,description,timing]=clips[mode||'main']
+ v.autoplay=false
+ v.pause()
+ v.poster=still
+ v.src=file
+ v.setAttribute('aria-label',description)
+ el('timing').textContent=timing
+ section(mode?5:1,false)
+ seek(mode?(pose>=44&&pose<116?(pose-44)*4:0):pose)
+ if(!paused)run()
+}
+function paint(){
+ if(selected.hidden||v.readyState<2)return
+ for(let i=0;i<panels.length;i++){
+  ctx.drawImage(v,v.videoWidth/3*Number(panels[i]),0,v.videoWidth/3,v.videoHeight*1090/1156,i*1152,0,1152,1090)
+ }
+}
+function choose(b){
+ const mode=b.dataset.review||''
+ panels=b.dataset.panels||'012'
+ document.querySelector('main').dataset.count=panels.length
+ document.querySelectorAll('.mode button').forEach(opt=>opt.setAttribute('aria-pressed',opt===b))
+ if(mode!==review)switchFilm(mode)
+ selected.width=panels.length*1152
+ selected.setAttribute('aria-label',b.textContent)
+ selected.hidden=panels.length===3
+ v.hidden=!selected.hidden
+ paint()
+}
+for(const b of document.querySelectorAll('.mode button'))b.onclick=()=>choose(b)
+function mainFilm(){
+ if(review)choose(document.querySelector('[data-panels="012"]'))
+}
+for(const event of ['loadeddata','seeked','pause'])v.addEventListener(event,paint)
+if(v.requestVideoFrameCallback){
+ const onFrame=()=>{paint();v.requestVideoFrameCallback(onFrame)}
+ v.requestVideoFrameCallback(onFrame)
+}
+let start=0, end=576, active=0, stepping=-1
+function current(){
+ return Math.min(review?287:575,Math.floor(v.currentTime*48+.0001))
+}
+function refresh(){
+ const now=stepping>=0?stepping:current()
+ if(!v.seeking)slider.value=Math.max(0,now-start)
+ el('counter').value=(Math.max(0,now-start)/48).toFixed(1)+' / '+((end-start)/48)+'s'
+ el('play').textContent=v.paused?'Play':'Pause'
+}
+function seek(i){
+ stepping=Math.min(end-1,Math.max(start,i))
+ v.currentTime=(stepping+.15)/48
+ refresh()
+}
+function run(){
+ if(v.ended||current()>=end-1||current()<start)seek(start)
+ stepping=-1
+ v.play().catch(refresh)
+}
+function toggle(){
+ if(v.paused)run()
+ else v.pause()
+}
+function section(n,go=true){
+ active=n
+ ;[start,end]=n===5?[0,288]:ranges[n]
+ document.querySelectorAll('[data-part]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.part)===active))
+ slider.max=end-start-1
+ if(go){seek(start);run()}
+}
+function step(dir){
+ v.pause()
+ const t=stepping<0?current():stepping
+ let to=t+dir
+ if(review)to=t-t%4+dir*4
+ else if(t>=288&&dir>0)to=t-t%2+2
+ else if(t>288&&dir<0)to=t-t%2-2
+ if(to<start)to=end-(review?4:1)
+ if(to>=end)to=start
+ seek(to)
+}
+function monitor(){
+ if(!v.requestVideoFrameCallback&&!v.paused)paint()
+ if(!v.paused&&!v.seeking&&current()>=end){v.currentTime=start/48}
+ refresh()
+ requestAnimationFrame(monitor)
+}
+v.onended=()=>{seek(start);run()}
+el('play').onclick=v.onclick=selected.onclick=toggle
+el('prev').onclick=()=>step(-1)
+el('next').onclick=()=>step(1)
+slider.oninput=()=>{v.pause();seek(start+Number(slider.value))}
+el('sound').onclick=()=>{
+ v.muted=!v.muted
+ el('sound').textContent=v.muted?'Sound off':'Sound on'
+ el('sound').setAttribute('aria-pressed',!v.muted)
+ if(!v.muted&&v.paused)run()
+}
+el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.querySelector('.player').requestFullscreen()
+for(const b of document.querySelectorAll('[data-part]'))b.onclick=()=>{
+ mainFilm()
+ section(Number(b.dataset.part))
+}
+for(const b of document.querySelectorAll('[data-frame]'))b.onclick=()=>{
+ v.pause()
+ const frame=Number(b.dataset.frame)
+ if(review&&frame>=44&&frame<116){seek((frame-44)*4);return}
+ mainFilm()
+ section(frame>=144?2:1,false)
+ seek(frame)
+}
+document.onkeydown=e=>{
+ if(e.target.matches("input,summary")||e.code==="Space"&&e.target.matches("button"))return
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+}
+if(location.hash==='#flight')section(4)
+if(['#mist','#bloom','#angles'].includes(location.hash)){
+ choose(document.querySelector('button[data-review="'+location.hash.slice(1)+'"]'))
+ run()
+}
+if(/^#(46|48|49|52|60|64|72|85)$/.test(location.hash)){
+ v.autoplay=false
+ v.pause()
+ section(1,false)
+ seek(Number(location.hash.slice(1)))
+}
+monitor()
+
+const quality=document.getElementById('quality')
+quality.onclick=()=>{
+ const hq=quality.getAttribute('aria-pressed')!=='true'
+ const file=hq?'Van-Kiem-Quy-Tong-3-way.mp4':'showcase.mp4'
+ const t=v.currentTime, playing=!v.paused, speed=v.playbackRate
+ quality.setAttribute('aria-pressed',String(hq))
+ quality.textContent=hq?'Full res ✓':'Full res'
+ clips.main[0]=file
+ v.autoplay=false
+ v.src=file
+ v.playbackRate=speed
+ v.currentTime=t
+ if(playing)v.play().catch(()=>{})
+}
+</script>
+</body>
+</html>

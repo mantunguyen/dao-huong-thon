@@ -4,14 +4,18 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101a19"><link rel="icon" href="crest.svg">
 <title>Đạo Hương Thôn · A walk through the village</title>
-<link rel="stylesheet" href="town.css">
+<link rel="stylesheet" href="town.css?v=10">
 </head>
 <body>
 <canvas id="game" aria-label="Three-dimensional village, drag to orbit, click to walk"></canvas>
 <div id="labels"></div>
 <section id="hud">
 <button id="location" aria-label="Choose a destination" aria-expanded="false"><img src="crest.svg" width="52" height="52" alt=""><div><small>ĐẠO HƯƠNG THÔN</small><h1 id="area">Market square</h1></div><span class="arrow">⌄</span></button>
-<div id="actions"><button id="day" title="Change light and weather" aria-label="Change light and weather"><i data-icon="sun"></i><span>Daylight</span></button><button id="collection"><i data-icon="box"></i><span>Models</span><b>158</b></button><button id="help" title="Controls (H)" aria-label="Controls">?</button></div>
+<div id="actions">
+<nav class="combat" aria-label="Combat comparisons">
+<a href="combat/van-kiem/">Skill showcase</a><a href="combat/performance/">Battle performance</a>
+</nav>
+<button id="day" title="Change light and weather" aria-label="Change light and weather"><i data-icon="sun"></i><span>Daylight</span></button><button id="collection"><i data-icon="box"></i><span>Models</span><b>158</b></button><button id="help" title="Controls (H)" aria-label="Controls">?</button></div>
 <div id="compass"><canvas width="400" height="400" id="map"></canvas><div><button id="reset" title="Face north">N ↑</button><span id="coors"></span></div></div>
 <div id="stops" hidden><small>TRAVEL TO</small><div id="list"></div></div>
 <div id="loadout" hidden>
@@ -37,6 +41,7 @@
 <dialog id="instructions"><button id="close" aria-label="Close">×</button>
 <small>KIẾM THẾ &nbsp; / &nbsp; WORLD STUDY</small>
 <h2>Explore Đạo Hương Thôn</h2>
+<p class="watch"><a href="combat/van-kiem/">Vạn Kiếm Quy Tông</a> &nbsp; · &nbsp; <a href="combat/performance/">Battle performance</a></p>
 <p>Visit eleven stops in a compact interpretation of the original village. Its market and river share this exhibition map with the mountain and cave samples.</p>
 <dl>
 <dt>Walk</dt><dd>Click the ground, use WASD or the arrow keys</dd>
